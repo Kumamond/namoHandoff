@@ -9,6 +9,7 @@ from namo.handoff import POLICIES, pack
 from namo.replay import RECORDING, apply, audit
 from namo.stockroom import load
 from namo.storage import read
+from namo.sweep import measure
 
 
 class FakeModel:
@@ -54,6 +55,17 @@ class PacketTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             pack([], policy="mystery")
 
+    def test_structured_never_cuts_a_request_or_an_optional_section(self):
+        events = read(RECORDING.parent / "events.json")
+        newest = events[-1]["text"]
+        for limit in range(1, 470):
+            note = pack(events, limit)
+            self.assertLessEqual(len(note.encode()), limit)
+            if note:
+                self.assertIn(newest, note)
+                self.assertTrue(note.rstrip().endswith((newest, "Updated catalog.py", "checks passed.")))
+        self.assertEqual(pack([message("user", "Do not " * 100)], 60), "")
+
     def test_session_is_bounded_and_paths_are_not_shell_commands(self):
         files = load()
         bad = {"tool": "write", "path": "../outside", "text": "surprise"}
@@ -84,6 +96,53 @@ class RecordingTests(unittest.TestCase):
         rows = audit(self.run_data)
         pairs = [(r["score"]["case"], r["score"]["policy"]) for r in rows]
         self.assertCountEqual(pairs, [(c, p) for c in CASES for p in POLICIES])
+
+    def test_distinct_notes_can_still_lose_a_request(self):
+        a = self.run_data["a"]
+        self.assertEqual(measure(a, 106, "structured"), (0, 0, 0))
+        self.assertEqual(measure(a, 107, "structured"), (0, 0, 1))
+        self.assertEqual(measure(a, 241, "structured"), (11, 5, 12))
+        self.assertEqual(measure(a, 242, "structured"), (12, 6, 12))
+        self.assertEqual(measure(a, 4096, "tail"), (0, 0, 1))
+        self.assertEqual(measure(a, 5247, "tail"), (11, 5, 12))
+        self.assertEqual(measure(a, 5248, "tail"), (12, 6, 12))
+
+    def test_rejects_incomplete_or_mixed_comparisons(self):
+        rows = self.run_data["trials"]
+        successes = [x for x in rows if x["score"]["passed"]]
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            audit(dict(self.run_data, trials=successes))
+        tail = [x for x in rows if x["score"]["policy"] == "tail"]
+        self.assertEqual(len(audit(dict(self.run_data, trials=tail))), 12)
+        bad = copy.deepcopy(self.run_data)
+        row = bad["trials"][2]
+        row["score"]["budget"] = row["packing"]["budget"] = 469
+        with self.assertRaisesRegex(ValueError, "mixed budgets"):
+            audit(bad)
+
+    def test_rejects_mislabeled_requests_actions_and_outcomes(self):
+        for label in ("request", "last test", "ask", "summary", "checks", "calls"):
+            with self.subTest(label=label):
+                record = read(RECORDING.parent / "live.json")
+                a = record["a"]
+                row = record["trials"][1]
+                b, score = row["b"], row["score"]
+                if label == "request":
+                    a["events"][1]["text"] = CASES["bom-off"][0]
+                    a["first_request"] = prompt(load(), "catalog.py", a["events"][:2])
+                elif label == "last test":
+                    b["events"][-1]["passed"] = False
+                elif label == "ask":
+                    b["status"] = "ask"
+                    score.update(status="ask", passed=False, checks={})
+                elif label == "summary":
+                    score["policy"] = "summary"
+                elif label == "checks":
+                    del score["checks"]["empty"]
+                else:
+                    a["calls"].clear()
+                with self.assertRaisesRegex(ValueError, "Replay mismatch"):
+                    audit(record)
 
     def test_live_files_match_the_run(self):
         folder = RECORDING.parent
