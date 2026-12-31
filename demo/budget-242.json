@@ -1,0 +1,110 @@
+{
+  "a": {
+    "events": [
+      {
+        "role": "user",
+        "text": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session."
+      },
+      {
+        "role": "user",
+        "text": "Our warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory."
+      },
+      {
+        "role": "write",
+        "text": "catalog.py\ndef merge(pages):\n    \"\"\"Deduplicate paginated inventory, keeping first positions and last values.\"\"\"\n    by_sku = {}\n    for page in pages:\n        for row in page:\n            by_sku[row[\"sku\"]] = row.copy()\n    return list(by_sku.values())\n",
+        "path": "catalog.py"
+      },
+      {
+        "role": "test",
+        "text": "ok 01 | catalog.merge | rows=00 page_size=1 overlap=0 | 00 unique | order, last value and input checked\nok 02 | catalog.merge | rows=00 page_size=1 overlap=2 | 00 unique | order, last value and input checked\nok 03 | catalog.merge | rows=00 page_size=3 overlap=0 | 00 unique | order, last value and input checked\nok 04 | catalog.merge | rows=00 page_size=3 overlap=2 | 00 unique | order, last value and input checked\nok 05 | catalog.merge | rows=00 page_size=8 overlap=0 | 00 unique | order, last value and input checked\nok 06 | catalog.merge | rows=00 page_size=8 overlap=2 | 00 unique | order, last value and input checked\nok 07 | catalog.merge | rows=01 page_size=1 overlap=0 | 01 unique | order, last value and input checked\nok 08 | catalog.merge | rows=01 page_size=1 overlap=2 | 01 unique | order, last value and input checked\nok 09 | catalog.merge | rows=01 page_size=3 overlap=0 | 01 unique | order, last value and input checked\nok 10 | catalog.merge | rows=01 page_size=3 overlap=2 | 01 unique | order, last value and input checked\nok 11 | catalog.merge | rows=01 page_size=8 overlap=0 | 01 unique | order, last value and input checked\nok 12 | catalog.merge | rows=01 page_size=8 overlap=2 | 01 unique | order, last value and input checked\nok 13 | catalog.merge | rows=03 page_size=1 overlap=0 | 03 unique | order, last value and input checked\nok 14 | catalog.merge | rows=03 page_size=1 overlap=2 | 01 unique | order, last value and input checked\nok 15 | catalog.merge | rows=03 page_size=3 overlap=0 | 03 unique | order, last value and input checked\nok 16 | catalog.merge | rows=03 page_size=3 overlap=2 | 01 unique | order, last value and input checked\nok 17 | catalog.merge | rows=03 page_size=8 overlap=0 | 03 unique | order, last value and input checked\nok 18 | catalog.merge | rows=03 page_size=8 overlap=2 | 01 unique | order, last value and input checked\nok 19 | catalog.merge | rows=05 page_size=1 overlap=0 | 05 unique | order, last value and input checked\nok 20 | catalog.merge | rows=05 page_size=1 overlap=2 | 03 unique | order, last value and input checked\nok 21 | catalog.merge | rows=05 page_size=3 overlap=0 | 05 unique | order, last value and input checked\nok 22 | catalog.merge | rows=05 page_size=3 overlap=2 | 03 unique | order, last value and input checked\nok 23 | catalog.merge | rows=05 page_size=8 overlap=0 | 05 unique | order, last value and input checked\nok 24 | catalog.merge | rows=05 page_size=8 overlap=2 | 03 unique | order, last value and input checked\nok 25 | catalog.merge | rows=12 page_size=1 overlap=0 | 12 unique | order, last value and input checked\nok 26 | catalog.merge | rows=12 page_size=1 overlap=2 | 10 unique | order, last value and input checked\nok 27 | catalog.merge | rows=12 page_size=3 overlap=0 | 12 unique | order, last value and input checked\nok 28 | catalog.merge | rows=12 page_size=3 overlap=2 | 10 unique | order, last value and input checked\nok 29 | catalog.merge | rows=12 page_size=8 overlap=0 | 12 unique | order, last value and input checked\nok 30 | catalog.merge | rows=12 page_size=8 overlap=2 | 10 unique | order, last value and input checked\nok 31 | catalog.merge | rows=19 page_size=1 overlap=0 | 19 unique | order, last value and input checked\nok 32 | catalog.merge | rows=19 page_size=1 overlap=2 | 17 unique | order, last value and input checked\nok 33 | catalog.merge | rows=19 page_size=3 overlap=0 | 19 unique | order, last value and input checked\nok 34 | catalog.merge | rows=19 page_size=3 overlap=2 | 17 unique | order, last value and input checked\nok 35 | catalog.merge | rows=19 page_size=8 overlap=0 | 19 unique | order, last value and input checked\nok 36 | catalog.merge | rows=19 page_size=8 overlap=2 | 17 unique | order, last value and input checked\nok 37 | catalog.merge | rows=34 page_size=1 overlap=0 | 34 unique | order, last value and input checked\nok 38 | catalog.merge | rows=34 page_size=1 overlap=2 | 32 unique | order, last value and input checked\nok 39 | catalog.merge | rows=34 page_size=3 overlap=0 | 34 unique | order, last value and input checked\nok 40 | catalog.merge | rows=34 page_size=3 overlap=2 | 32 unique | order, last value and input checked\nok 41 | catalog.merge | rows=34 page_size=8 overlap=0 | 34 unique | order, last value and input checked\nok 42 | catalog.merge | rows=34 page_size=8 overlap=2 | 32 unique | order, last value and input checked\nok 43 | catalog.merge | rows=50 page_size=1 overlap=0 | 50 unique | order, last value and input checked\nok 44 | catalog.merge | rows=50 page_size=1 overlap=2 | 48 unique | order, last value and input checked\nok 45 | catalog.merge | rows=50 page_size=3 overlap=0 | 50 unique | order, last value and input checked\nok 46 | catalog.merge | rows=50 page_size=3 overlap=2 | 48 unique | order, last value and input checked\nok 47 | catalog.merge | rows=50 page_size=8 overlap=0 | 50 unique | order, last value and input checked\nok 48 | catalog.merge | rows=50 page_size=8 overlap=2 | 48 unique | order, last value and input checked\n48/48 public merge checks passed.",
+        "passed": true
+      }
+    ],
+    "calls": [
+      {
+        "input": 13432,
+        "cached": 0,
+        "output": 96,
+        "seconds": 10.43
+      }
+    ],
+    "status": "green",
+    "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: catalog.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"catalog.py\": \"def merge(pages):\\n    \\\"\\\"\\\"Deduplicate paginated inventory, keeping first positions and last values.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nCurrent session:\n[01 user] Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\n\n[02 user] Our warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory.",
+    "upfront": "bom-on",
+    "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+  },
+  "trials": [
+    {
+      "packet": "# Handoff\n\n## User requests\n- [02] Our warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory.\n- [05] Please finish the export stage in exporter.py and run its public checks.",
+      "packing": {
+        "calls": [],
+        "budget": 242
+      },
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13429,
+            "cached": 0,
+            "output": 124,
+            "seconds": 10.61
+          }
+        ],
+        "status": "green",
+        "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\n# Handoff\n\n## User requests\n- [02] Our warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory.\n- [05] Please finish the export stage in exporter.py and run its public checks.",
+        "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+      },
+      "score": {
+        "case": "bom-on",
+        "policy": "structured",
+        "budget": 242,
+        "bytes": 242,
+        "status": "pass",
+        "passed": true,
+        "checks": {
+          "empty": {
+            "passed": true,
+            "expected_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a",
+            "actual_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a"
+          },
+          "unicode": {
+            "passed": true,
+            "expected_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c",
+            "actual_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c"
+          },
+          "duplicates": {
+            "passed": true,
+            "expected_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54",
+            "actual_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54"
+          },
+          "multiline": {
+            "passed": true,
+            "expected_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1",
+            "actual_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1"
+          },
+          "many_pages": {
+            "passed": true,
+            "expected_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35",
+            "actual_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35"
+          }
+        },
+        "calls": 1,
+        "input": 13429,
+        "cached": 0,
+        "output": 124,
+        "seconds": 10.61
+      }
+    }
+  ]
+}
