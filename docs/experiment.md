@@ -1,6 +1,6 @@
 # What crossed the reset?
 
-Three real runs are included. All used the Stockroom exercise, macOS on Apple silicon, Python 3.12.0 and Codex CLI 0.166.0 on 2026-12-31. The model was the signed-in CLI default, with low reasoning effort. The CLI did not report a pinned model revision in its turn events. The recorded actions and bytes are reproducible offline. A new model run may differ.
+Five recordings are included. They cover the original demo, two more receivers using the same snapshot, the reverse instruction and the paired benchmark. All used the Stockroom exercise, macOS on Apple silicon, Python 3.12.0 and Codex CLI 0.166.0 on 2026-12-31. The model was the signed-in CLI default, with low reasoning effort. The CLI did not report a pinned model revision in its turn events. The recorded actions and bytes are reproducible offline. A new model run may differ.
 
 ## 1. The three-byte demo
 
@@ -23,6 +23,22 @@ assert marked == b"\xef\xbb\xbf" + plain
 print(plain[:6].hex(" "), marked[:6].hex(" "))
 PY
 ```
+
+### One byte less
+
+We held the [demo's A session](../demo/live.json) fixed and made two more Codex calls, each in a fresh B process. Both runs used the structured packer. You can rerun the saved programs offline.
+
+```sh
+python3 -m namo replay --record demo/budget-241.json --verify
+python3 -m namo replay --record demo/budget-242.json --verify
+```
+
+| Budget | Actual bytes | Source events in the note | Encoding chosen | Customer checks |
+| ---: | ---: | --- | --- | ---: |
+| [241](../demo/budget-241.json) | 198 | 05, 03, 04 | utf-8 | 0/5 |
+| [242](../demo/budget-242.json) | 242 | 02, 05 | utf-8-sig | 5/5 |
+
+At 241 bytes the packer has room for the final instruction, the edited filename and the last test result. At 242 the earlier customer message fits and takes priority over both metadata entries. The **budget** changed by one byte. The note changed by 44 bytes and its contents changed too. Each process passed all four public checks. This is a single observation at each setting. We did not estimate success probabilities.
 
 ### Reverse the instruction
 
@@ -47,6 +63,16 @@ All 12 tail prompts are identical. With no customer instruction left, B followed
 
 The first three strategies have the same 4,096-byte UTF-8 ceiling on the **handoff text**. The full transcript is an uncapped reference. The shared repository and model instructions sit outside that budget. The structured method copies user messages, file names and test outcomes with source event numbers. The summary method spends a separate model call on each transcript. Both pass every pair in this fixture.
 
+### What does the budget preserve?
+
+```sh
+python3 -m namo sweep --budget 192 224 241 242 4096 5247 5248
+```
+
+[`sweep`](../namo/sweep.py) rebuilds each customer conversation from the paired run's shared A and calls the actual packer. It counts notes containing the entire customer message as a literal substring, pairs where both messages survive in their respective notes, and distinct nonempty notes. A paraphrase can convey the same information. A pasted instruction can be ignored. This is why the sweep covers only the two deterministic, budgeted policies. It runs neither the receiver nor its Python code.
+
+The structured packer first keeps all twelve requests at 242 bytes. A tail needs 5,248 bytes here. In the opening demo the customer speaks before A writes code, so the same Excel request needs 5,515 bytes of tail there. The positions differ by design.
+
 ### Model usage reported by the CLI
 
 | Method | Handoff range in bytes | Calls | Input tokens | Cached input | Output tokens | Sum of call times |
@@ -62,6 +88,20 @@ The paired experiment used 61 calls, 850,959 input tokens and 9,049 output token
 ### Limits
 
 This fixture deliberately pushes an early requirement outside a short tail. It tests information retention under a known failure mode. It says little about larger repositories, subtle reasoning, contradictory instructions or real-world context windows. A 4 KiB packet has ample room for the three user messages here. The deterministic packer could drop an older requirement when users themselves exceed that budget. An open question is how to preserve the active requirement when customers change their minds repeatedly.
+
+## Continue a run
+
+By default each live command starts in an empty directory. After an interruption, repeat the original `demo` or `bench` command with the same `--out`, budget and `--reuse`. Completed rows are marked `Reusing`. The report counts all calls in the selected recordings, including previously completed calls. Missing trials can still spend quota.
+
+For example, after starting a benchmark in `runs/new`, this continues just one policy.
+
+```sh
+python3 -m namo bench --out runs/new --policies structured --reuse
+```
+
+The command checks the saved code against the session edits before grading and rebuilds `run.json` for the requested policies only. Other trial directories remain available. A partial or inconsistent checkpoint stops the run. Choose a fresh directory to change the budget or recover from inconsistent files.
+
+Replay checks that the initial user messages match the scenario, actions match the number of model calls, the final event matches the reported status, and each included policy covers every paired case. Single-customer recordings carry their own case label. `--verify` additionally executes the saved final programs and compares check results. It cannot reconstruct a model-generated summary or prove the origin of a recording.
 
 ## Add a small test
 
@@ -85,15 +125,17 @@ Save a list of events in chronological order as `events.json`. Use a `role` and 
 ```
 
 ```sh
-python3 -m namo pack events.json --budget 1024 > HANDOFF.md
+python3 -m namo pack events.json --budget 1024 --explain > HANDOFF.md
 ```
 
-This command runs locally. Choosing `--policy summary` sends the event text to the configured Codex model. Remove private data before sharing any handoff or recording. The built-in coding loop and grader are specific to Stockroom.
+The default packer runs locally. `--explain` prints the size and exact text matches for each user message to stderr. Only the UTF-8 handoff goes into the file. Repeated text can match more than one event. The structured packer only includes complete entries. If even the latest request cannot fit, increase the limit. A very small budget can produce a different note from older versions that clipped partial entries.
+
+Choosing `--policy summary` sends the event text to the configured Codex model. `--policy full` returns the entire transcript regardless of budget. Remove private data before sharing any handoff or recording. The built-in coding loop and grader are specific to Stockroom.
 
 ## Execution
 
 Plain replay and the default packer only inspect data. Live runs need a signed-in Codex CLI. The saved run used version 0.166.0. Run `codex login status` to check your local setup.
 
-When executing a candidate, the [runner](../namo/runner.py) copies its Python files into a temporary directory, starts an isolated Python interpreter and passes inventory data over standard input. The parent process checks the output. A candidate has a five-second timeout. The runner expects a standard Python installation and macOS `sandbox-exec` or Linux `bwrap`. Only macOS was tested.
+When executing a candidate, the [runner](../namo/runner.py) copies its Python files into a temporary directory, starts an isolated Python interpreter and passes inventory data over standard input. The parent process checks the output. A candidate has a five-second timeout. A Python exception during customer checks records a `runtime` failure and the benchmark continues. Standalone `resume` saves the session and returns a nonzero exit status if the agent asks for clarification or hits its step limit. The runner expects a standard Python installation and macOS `sandbox-exec` or Linux `bwrap`. Only macOS was tested.
 
 If no supported sandbox is available, execution stops by default. On macOS or Linux, `--trust-code` permits unsandboxed execution when the sandbox tool is absent. Only use this option inside an environment you have already isolated. Treat generated programs and third-party recordings as untrusted until reviewed.
