@@ -4,8 +4,8 @@ from pathlib import Path
 from .agent import MAX_STEPS
 from .context import message, prompt
 from .experiment import branch
-from .handoff import POLICIES, pack
 from .grading import CASES, PAIRS, SAMPLES, grade, verdict
+from .handoff import POLICIES, pack
 from .stockroom import START, check_export, check_merge, load
 from .storage import apply, digest, read, restore
 
@@ -21,9 +21,9 @@ def collect(root, cases, policies):
             files, packet = restore(path / "checkpoint")
             if digest(files) != a["base_sha256"]:
                 raise ValueError("Trial used a different base")
-            trials.append(dict(packet=packet, packing=read(path / "packing.json"),
-                               b=read(path / "session.json"), score=read(path / "score.json")))
-    return dict(a=a, trials=trials)
+            trials.append({"packet": packet, "packing": read(path / "packing.json"),
+                           "b": read(path / "session.json"), "score": read(path / "score.json")})
+    return {"a": a, "trials": trials}
 
 
 def expect(ok, label):
@@ -38,6 +38,7 @@ def check_session(trace, initial):
     actions = 0
     previous = None
     for i, event in enumerate(steps):
+        expect(isinstance(event.get("text"), str), "event text")
         role = event["role"]
         expect((role == "test") == (previous == "write"), "write/test sequence")
         if role == "test":

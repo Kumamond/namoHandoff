@@ -19,11 +19,13 @@ def transcript(events):
     return "\n\n".join(f"[{i:02d} {e['role']}] {e['text']}" for i, e in enumerate(events, 1))
 
 
-def prompt(files, target, events, packet=None):
+def prompt(files, target, events, packet=None, guidance=""):
     # No task ID, benchmark conditions, other trials, grading data or session handles.
     visible = {name: files[name] for name in ("SPEC.md", target)}
     pieces = [RULES, f"Files: {', '.join(sorted(files))}. Editable: {target}",
               "Open files:\n" + json.dumps(visible, ensure_ascii=False, indent=2)]
+    if guidance:
+        pieces.insert(1, guidance)
     if packet is not None:
         pieces.append("HANDOFF.md\n" + packet)
     if events:

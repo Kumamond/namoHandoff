@@ -45,7 +45,7 @@ class Codex:
                 cmd += ["-m", self.model]
             start = time.monotonic()
             p = subprocess.run(cmd + ["-"], input=request, text=True, capture_output=True,
-                               cwd=tmp, env=env, timeout=150)
+                               cwd=tmp, env=env, timeout=150, check=False)
         reply, usage = None, None
         for line in p.stdout.splitlines():
             event = json.loads(line)

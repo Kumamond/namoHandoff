@@ -5,22 +5,24 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from . import study
 from .context import message
 from .experiment import branch, prepare, run_trial
 from .grading import CASES
-from .handoff import POLICIES, pack
+from .handoff import ORIGINAL, POLICIES, pack, structured
+from .importers import user_events
 from .model import Codex
 from .replay import RECORDING, audit, collect, report, show
 from .resume import resume
 from .runner import sandbox
 from .stockroom import NEXT
-from .storage import read, save, snapshot
+from .storage import read, replace_note, save, snapshot
 from .sweep import BUDGETS, sweep
 
 
 def positive(value):
     if int(value) < 1:
-        raise argparse.ArgumentTypeError("--budget must be positive")
+        raise argparse.ArgumentTypeError("must be positive")
     return int(value)
 
 
@@ -29,6 +31,7 @@ def arguments():
     sub = parser.add_subparsers(dest="cmd")
     for cmd, description in [
         ("replay", "Inspect a recording offline or rerun its checks"),
+        ("ask", "Does a receiver ask before writing when a user message is missing?"),
         ("sweep", "Count verbatim customer requests across byte budgets offline"),
         ("pack", "Make HANDOFF.md from an event log"),
         ("demo", "Run one live scenario with Codex"),
@@ -44,6 +47,16 @@ def arguments():
         if cmd != "pack":
             p.add_argument("--trust-code", action="store_true",
                            help="Allow unsandboxed Python if no supported sandbox is available")
+        if cmd == "ask":
+            p.add_argument("--lookup", action="store_true", help="Offer a closed file with three possible contents")
+            mode = p.add_mutually_exclusive_group()
+            mode.add_argument("--record", type=Path, help="Replay a specific study JSON file")
+            mode.add_argument("--live", action="store_true", help="Use Codex quota for a new run (36 or 12 starts)")
+            p.add_argument("--show", type=positive, metavar="N", help="Inspect input and actions of row N, from 1")
+            p.add_argument("--verify", action="store_true", help="Execute the recorded Python in isolation")
+            p.add_argument("--repeats", type=positive, help="Live repetitions per condition (default: 1)")
+            p.add_argument("--out", type=Path, help="Empty directory for a live run")
+            continue
         if cmd == "replay":
             p.add_argument("--record", type=Path, default=RECORDING, help="Recording JSON (default: demo/run.json)")
             select = p.add_mutually_exclusive_group()
@@ -56,7 +69,7 @@ def arguments():
         if cmd != "resume":
             p.add_argument("--budget", type=positive, default=4096, help="UTF-8 byte limit (default: 4096)")
             if cmd in ("demo", "bench"):
-                default = ["tail", "structured"] if cmd == "demo" else list(POLICIES)
+                default = ["tail", "structured"] if cmd == "demo" else list(ORIGINAL)
                 p.add_argument("--policies", choices=POLICIES, nargs="+", default=default,
                                help="Compare selected policies. Summary calls Codex. Full is uncapped.")
                 p.add_argument("--reuse", action="store_true", help="Continue a previous --out directory")
@@ -65,7 +78,12 @@ def arguments():
                                help="Default: structured. Summary sends the log to Codex. Full is uncapped.")
         if cmd == "pack":
             p.add_argument("events", type=Path, help="JSON list of events with role and text (writes need path)")
-            p.add_argument("--explain", action="store_true", help="Show verbatim user message matches on stderr")
+            p.add_argument("--from", dest="source", choices=("codex", "claude", "opencode", "dsh"),
+                           help="Extract user text from one local CLI session (see docs/cli-formats.md)")
+            p.add_argument("--explain", action="store_true", help="Show request retention and byte costs on stderr")
+            p.add_argument("--require", type=positive, action="append", default=[], metavar="ID",
+                           help="Withhold the note unless this user event fits (structured only, repeatable)")
+            p.add_argument("--out", type=Path, help="Replace this file on success only (default: stdout)")
         else:
             p.add_argument("--out", type=Path, help="Empty run directory (default: a new runs/ subdirectory)")
         if cmd == "resume":
@@ -90,21 +108,47 @@ def replay(args):
 
 
 def pack_log(args):
-    data = read(args.events)
-    if isinstance(data, dict) and "trials" in data:
-        raise ValueError("Use 'namo replay --record' for recordings. Try 'namo pack demo/events.json'.")
-    events = data.get("events") if isinstance(data, dict) else data
-    packet = pack(events, args.budget, args.policy, Codex())
+    if args.require and args.policy != "structured":
+        raise ValueError("--require needs --policy structured")
+    if args.out and (args.out.is_symlink() or
+                     args.out.exists() and (not args.out.is_file() or args.out.samefile(args.events))):
+        raise ValueError("--out must name a regular file different from the input")
+    if args.source:
+        events = user_events(args.events, args.source)
+    else:
+        data = read(args.events)
+        if isinstance(data, dict) and "trials" in data:
+            raise ValueError("Use 'namo replay --record' for recordings. Try 'namo pack demo/events.json'.")
+        events = data.get("events") if isinstance(data, dict) else data
+    if args.policy == "structured":
+        packet, needs = structured(events, args.budget)
+    else:
+        packet, needs = pack(events, args.budget, args.policy, Codex()), {}
     raw = packet.encode("utf-8")
     if args.explain:
         limit = "uncapped" if args.policy == "full" else f"{args.budget} B"
         print(f"{args.policy} · {len(raw)} B used · {limit} limit", file=sys.stderr)
         for i, event in enumerate(events, 1):
             if event["role"] == "user":
-                match = "verbatim" if event["text"] in packet else "no exact match"
-                print(f"[{i:02d}] user · {match}", file=sys.stderr)
+                if i in needs:
+                    state = "kept" if needs[i] <= args.budget else "dropped"
+                    detail = f"{state} · needs {needs[i]} B"
+                else:
+                    detail = "text found" if event["text"] in packet else "no exact match"
+                print(f"[{i:02d}] user · {detail}", file=sys.stderr)
+    for i in args.require:
+        if i not in needs:
+            raise ValueError(f"[{i:02d}] is not a user event in this log")
+    missing = [i for i in dict.fromkeys(args.require) if needs[i] > args.budget]
+    if missing:
+        required = max(needs[i] for i in missing)
+        labels = ", ".join(f"[{i:02d}]" for i in missing)
+        raise ValueError(f"handoff withheld for {labels}. Use --budget {required} (+{required - args.budget} B)")
     if not packet.strip():
         raise ValueError("Empty handoff. Check the events or increase --budget.")
+    if args.out:
+        replace_note(args.out, raw)
+        return
     sys.stdout.buffer.write(raw)
     if sys.stdout.isatty() and not raw.endswith(b"\n"):
         print()
@@ -156,6 +200,8 @@ def main():
     args = arguments()
     if args.cmd == "replay":
         replay(args)
+    elif args.cmd == "ask":
+        study.run(args)
     elif args.cmd == "sweep":
         sweep(read(RECORDING)["a"], args.budget)
     elif args.cmd == "pack":

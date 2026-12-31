@@ -37,11 +37,19 @@ def verdict(status, checks):
 
 
 def grade(files, case, trust=False):
-    # Fresh inputs and byte-for-byte comparison in the parent. No feedback to the agent.
+    return grade_cases(files, [case], trust)[case]
+
+
+def grade_cases(files, cases, trust=False):
+    """Execute once. Compare those exact bytes with every requested contract."""
     try:
         raw = run(files, "export", list(SAMPLES.values()), trust)
     except CandidateError as exc:
-        return {"runtime": {"passed": False, "error": exc.kind}}
+        return {k: {"runtime": {"passed": False, "error": exc.kind}} for k in cases}
+    return {k: compare(raw, k) for k in cases}
+
+
+def compare(raw, case):
     results = {}
     for (label, pages), encoded in zip(SAMPLES.items(), raw):
         got = base64.b64decode(encoded, validate=True)

@@ -1,12 +1,23 @@
 """Persist a checkpoint separately from the private transcripts and evaluator."""
 import hashlib
 import json
+import tempfile
+from pathlib import Path
 
 from .stockroom import FILES, load
 
 
 def put(path, text):
     path.write_bytes(text.encode("utf-8"))
+
+
+def replace_note(path, raw):
+    """Write a complete private file next to its destination before replacing it."""
+    with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+        pending = Path(folder) / "note"
+        pending.touch(mode=0o600)
+        pending.write_bytes(raw)
+        pending.replace(path)
 
 
 def save(path, obj):

@@ -80,7 +80,7 @@ def run(files, stage, batches, trust_code=False):
             try:
                 result = subprocess.run(cmd, cwd=root, env={"LANG": "en_US.UTF-8"},
                                         input=json.dumps([stage, batches]).encode(),
-                                        stdout=buf, stderr=buf, timeout=5)
+                                        stdout=buf, stderr=buf, timeout=5, check=False)
             except subprocess.TimeoutExpired as exc:
                 raise CandidateError("Timeout", "Candidate timed out") from exc
             buf.seek(0)

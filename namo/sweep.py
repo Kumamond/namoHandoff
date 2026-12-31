@@ -17,7 +17,7 @@ def sweep(trace, budgets):
     print("Offline · verbatim customer requests in the paired exercise · no model calls")
     print("bytes   policy       requests   pairs   distinct notes")
     for budget in budgets:
-        for policy in ("tail", "structured"):
+        for policy in ("tail", "users", "structured"):
             kept, pairs, unique = measure(trace, budget, policy)
             print(f"{budget:5}   {policy:11}  {kept:2}/{len(CASES)}      "
                   f"{pairs}/{len(PAIRS)}       {unique:2}/{len(CASES)}")
