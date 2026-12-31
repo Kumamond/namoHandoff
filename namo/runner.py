@@ -18,27 +18,37 @@ import base64, json, resource, sys
 resource.setrlimit(resource.RLIMIT_CPU, (2, 2))
 resource.setrlimit(resource.RLIMIT_FSIZE, (1048576, 1048576))
 sys.path.insert(0, ".")
-from catalog import merge
-stage, batches = json.load(sys.stdin)
-out = []
-for pages in batches:
-    before = json.dumps(pages)
-    rows = merge(pages)
-    if before != json.dumps(pages):
-        raise ValueError("merge modified its input")
-    if stage == "merge":
-        out.append(rows)
-    else:
-        from exporter import export_csv
-        before = json.dumps(rows)
-        data = export_csv(rows)
-        if before != json.dumps(rows):
-            raise ValueError("export_csv modified its input")
-        if not isinstance(data, bytes):
-            raise TypeError("export_csv must return bytes")
-        out.append(base64.b64encode(data).decode())
-print(json.dumps(out))
+try:
+    from catalog import merge
+    stage, batches = json.load(sys.stdin)
+    out = []
+    for pages in batches:
+        before = json.dumps(pages)
+        rows = merge(pages)
+        if before != json.dumps(pages):
+            raise ValueError("merge modified its input")
+        if stage == "merge":
+            out.append(rows)
+        else:
+            from exporter import export_csv
+            before = json.dumps(rows)
+            data = export_csv(rows)
+            if before != json.dumps(rows):
+                raise ValueError("export_csv modified its input")
+            if not isinstance(data, bytes):
+                raise TypeError("export_csv must return bytes")
+            out.append(base64.b64encode(data).decode())
+    print(json.dumps(out))
+except Exception as exc:
+    print(json.dumps({"error": type(exc).__name__, "detail": str(exc)[:600]}))
 """
+
+
+class CandidateError(ValueError):
+    """The candidate failed inside a running interpreter."""
+    def __init__(self, kind, detail):
+        self.kind = kind
+        super().__init__(f"{kind}: {detail}")
 
 
 def sandbox(trust_code):
@@ -72,12 +82,17 @@ def run(files, stage, batches, trust_code=False):
                                         input=json.dumps([stage, batches]).encode(),
                                         stdout=buf, stderr=buf, timeout=5)
             except subprocess.TimeoutExpired as exc:
-                raise ValueError("Candidate timed out") from exc
+                raise CandidateError("Timeout", "Candidate timed out") from exc
             buf.seek(0)
             output = buf.read(1048576).decode("utf-8", "replace")
         if result.returncode:
-            raise ValueError(output.replace(str(root), ".")[-800:] or f"exit {result.returncode}")
-        data = json.loads(output)
+            raise RuntimeError(output.replace(str(root), ".")[-800:] or f"exit {result.returncode}")
+        try:
+            data = json.loads(output)
+        except ValueError as exc:
+            raise CandidateError("InvalidOutput", "Candidate must not print") from exc
+        if isinstance(data, dict) and "error" in data:
+            raise CandidateError(data["error"], data["detail"].replace(str(root), "."))
         if not isinstance(data, list) or len(data) != len(batches):
-            raise ValueError("Invalid result count")
+            raise CandidateError("InvalidOutput", "Invalid result count")
         return data

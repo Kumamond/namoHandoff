@@ -2,7 +2,7 @@
 import base64
 import csv
 
-from .runner import run
+from .runner import CandidateError, run
 from .stockroom import expected, inventory, merged
 
 CASES = {
@@ -23,15 +23,27 @@ CASES = {
 
 PAIRS = list(zip(list(CASES)[::2], list(CASES)[1::2]))
 
+SAMPLES = {"empty": [[]], "unicode": [[{"sku": "007", "name": '茶, "春";雪', "qty": 0}]],
+           "duplicates": inventory(16, 3, 6), "multiline": inventory(9, 2, 2),
+           "many_pages": inventory(57, 5, 11)}
+
+
+def verdict(status, checks):
+    if status != "green":
+        return status
+    if "runtime" in checks:
+        return "runtime"
+    return "pass" if checks and all(c["passed"] for c in checks.values()) else "format"
+
 
 def grade(files, case, trust=False):
     # Fresh inputs and byte-for-byte comparison in the parent. No feedback to the agent.
-    tests = {"empty": [[]], "unicode": [[{"sku": "007", "name": '茶, "春";雪', "qty": 0}]],
-             "duplicates": inventory(16, 3, 6), "multiline": inventory(9, 2, 2),
-             "many_pages": inventory(57, 5, 11)}
-    raw = run(files, "export", list(tests.values()), trust)
+    try:
+        raw = run(files, "export", list(SAMPLES.values()), trust)
+    except CandidateError as exc:
+        return {"runtime": {"passed": False, "error": exc.kind}}
     results = {}
-    for (label, pages), encoded in zip(tests.items(), raw):
+    for (label, pages), encoded in zip(SAMPLES.items(), raw):
         got = base64.b64decode(encoded, validate=True)
         want = expected(merged(pages), **CASES[case][1])
         results[label] = {"passed": got == want, "expected_hex": want[:24].hex(" "),

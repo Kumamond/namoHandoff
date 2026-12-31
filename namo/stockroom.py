@@ -13,7 +13,7 @@ NEXT = "Please finish the export stage in exporter.py and run its public checks.
 
 
 def load(root=EXAMPLE):
-    return {n: (root / n).read_text(encoding="utf-8") for n in FILES}
+    return {n: (root / n).read_bytes().decode("utf-8") for n in FILES}
 
 
 def inventory(size, width, overlap):

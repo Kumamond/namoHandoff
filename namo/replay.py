@@ -1,24 +1,23 @@
 """Audit saved inputs and, optionally, re-run the Python programs without a model."""
 from pathlib import Path
 
-from .context import prompt
+from .agent import MAX_STEPS
+from .context import message, prompt
 from .experiment import branch
 from .handoff import POLICIES, pack
-from .grading import CASES, PAIRS, grade
-from .stockroom import check_export, check_merge, load
-from .storage import digest, read, restore
+from .grading import CASES, PAIRS, SAMPLES, grade, verdict
+from .stockroom import START, check_export, check_merge, load
+from .storage import apply, digest, read, restore
 
 RECORDING = Path(__file__).resolve().parent.parent / "demo" / "run.json"
 
 
-def collect(root):
+def collect(root, cases, policies):
     a = read(root / "a.json")
     trials = []
-    for case in CASES:
-        for policy in POLICIES:
+    for case in cases:
+        for policy in policies:
             path = root / case / policy
-            if not (path / "score.json").is_file():
-                continue
             files, packet = restore(path / "checkpoint")
             if digest(files) != a["base_sha256"]:
                 raise ValueError("Trial used a different base")
@@ -27,44 +26,74 @@ def collect(root):
     return dict(a=a, trials=trials)
 
 
-def apply(files, trace, target):
-    files = files.copy()
-    for event in trace["events"]:
-        if event["role"] == "write":
-            name, body = event["text"].split("\n", 1)
-            if name != target or name != event["path"]:
-                raise ValueError("Unexpected write target")
-            files[name] = body
-    return files
-
-
 def expect(ok, label):
     if not ok:
         raise ValueError(f"Replay mismatch: {label}")
 
 
+def check_session(trace, initial):
+    events = trace["events"]
+    expect(events[:len(initial)] == initial, "initial messages")
+    steps = events[len(initial):]
+    actions = 0
+    previous = None
+    for i, event in enumerate(steps):
+        role = event["role"]
+        expect((role == "test") == (previous == "write"), "write/test sequence")
+        if role == "test":
+            expect(isinstance(event["passed"], bool), "test verdict")
+        else:
+            expect(role in ("ask", "read", "search", "write", "error"), "action")
+            actions += 1
+        if role == "ask" or (role == "test" and event["passed"]):
+            expect(i == len(steps) - 1, "actions after session ended")
+        previous = role
+    expect(0 < actions <= MAX_STEPS and actions == len(trace["calls"]), "action count")
+    expect(previous != "write", "missing public test")
+    if previous == "test" and steps[-1]["passed"]:
+        status = "green"
+    elif previous == "ask":
+        status = "ask"
+    else:
+        expect(actions == MAX_STEPS, "early stop")
+        status = "limit"
+    expect(trace["status"] == status, "session status")
+
+
 def audit(record, case=None, verify=False, trust=False):
     a = record["a"]
+    upfront = a.get("upfront")
+    expect(upfront is None or upfront in CASES, "unknown upfront case")
+    initial = [message("user", START)]
+    if upfront:
+        initial.append(message("user", CASES[upfront][0]))
+    check_session(a, initial)
     base = apply(load(), a, "catalog.py")
     expect(a["base_sha256"] == digest(base), "base")
-    initial = a["events"][:2 if a.get("upfront") else 1]
     expect(a["first_request"] == prompt(load(), "catalog.py", initial), "A input")
-    expect(a["status"] == "green" and a["events"][-1].get("passed"), "A verdict")
+    expect(a["status"] == "green", "A verdict")
     if verify:
         expect(check_merge(base, trust) == a["events"][-1]["text"], "merge checks")
     selected = []
     seen = set()
+    budgets = set()
     for trial in record["trials"]:
         b, score, packet = trial["b"], trial["score"], trial["packet"]
-        if case and score["case"] != case:
-            continue
         method, budget = score["policy"], score["budget"]
         expect(method in POLICIES and score["case"] in CASES, "unknown case or policy")
+        expect(not upfront or score["case"] == upfront, "wrong upfront case")
         key = (score["case"], method)
         expect(key not in seen, "duplicate trial")
         seen.add(key)
-        expect(trial["packing"]["budget"] == budget, "budget")
-        calls = trial["packing"]["calls"] + b["calls"]
+        expect(type(budget) is int and budget > 0 and trial["packing"]["budget"] == budget, "budget")
+        budgets.add(budget)
+        expect(len(budgets) == 1, "mixed budgets")
+        if case and score["case"] != case:
+            continue
+        check_session(b, [])
+        packing = trial["packing"]["calls"]
+        expect(len(packing) == int(method == "summary"), "packing calls")
+        calls = packing + b["calls"]
         expect(len(calls) == score["calls"], "call count")
         for field in ("input", "cached", "output", "seconds"):
             expect(round(sum(c[field] for c in calls), 2) == score[field], field)
@@ -76,16 +105,27 @@ def audit(record, case=None, verify=False, trust=False):
             expect(pack(source, budget, method) == packet, "checkpoint")
         expect(b["first_request"] == prompt(base, "exporter.py", [], packet), "fresh context")
         files = apply(base, b, "exporter.py")
-        expect((b["status"] == "green") == bool(score["checks"]), "missing checks")
+        checks = score["checks"]
+        expect((b["status"] == "green") == bool(checks), "missing checks")
+        if checks:
+            if "runtime" in checks:
+                expect(len(checks) == 1 and checks["runtime"]["passed"] is False, "runtime failure")
+            else:
+                expect(checks.keys() == SAMPLES.keys(), "incomplete customer checks")
+                for result in checks.values():
+                    expect(isinstance(result["passed"], bool), "customer verdict")
+                    if result["passed"]:
+                        expect(result["expected_hex"] == result["actual_hex"], "output bytes")
         if verify and b["status"] == "green":
             expect(check_export(files, trust) == b["events"][-1]["text"], "export checks")
-            expect(grade(files, score["case"], trust) == score["checks"], "customer checks")
-        good = bool(score["checks"]) and all(c["passed"] for c in score["checks"].values())
-        expect(good == score["passed"], "verdict")
-        status = ("pass" if good else "format") if score["checks"] else b["status"]
+            expect(grade(files, score["case"], trust) == checks, "customer checks")
+        status = verdict(b["status"], checks)
+        expect(score["passed"] is (status == "pass"), "verdict")
         expect(status == score["status"], "status")
         selected.append(trial)
     expect(selected, "no matching trials")
+    if not upfront:
+        expect(len(seen) == len(CASES) * len({p for _, p in seen}), "incomplete paired benchmark")
     return selected
 
 
@@ -107,19 +147,26 @@ def report(trials):
 def show(record, case, trials):
     print(f"namoHandoff  /  {case}  /  snapshot {record['a']['base_sha256'][:12]}")
     print("A   " + record["a"]["events"][-1]["text"].splitlines()[-1])
-    print("    " + CASES[case][0])
+    timing = "given to A" if record["a"].get("upfront") else "inserted before the test log"
+    print(f"    Customer request ({timing}): {CASES[case][0]}")
     print("    Cold start. Only project files + HANDOFF.md reach B.\n")
     for row in trials:
         s, b = row["score"], row["b"]
         results = s["checks"]
-        head = results.get("unicode", {}).get("actual_hex", "—")[:17]
+        sample = results.get("unicode", {})
+        head = sample.get("actual_hex", "—")[:17]
         passes = sum(x["passed"] for x in results.values())
-        print(f"B   {s['policy']:<11}  {s['bytes']:4} B   {s['status'].upper():<8} "
-              f"{passes}/{len(results)}   {head}")
-        for e in b["events"]:
-            if e["role"] == "write" and case.startswith("bom-"):
-                for line in e["text"].splitlines():
-                    if ".encode(" in line:
-                        print("    " + line.strip())
-            if e["role"] == "ask":
-                print("    " + e["text"])
+        result = f"{passes}/{len(results)}   {head}" if sample else results.get("runtime", {}).get("error", "")
+        line = f"B   {s['policy']:<11}  {s['bytes']:4} B   {s['status'].upper():<8} {result}"
+        print(line.rstrip())
+        if sample and not sample["passed"] and not case.startswith("bom-"):
+            for i, (want, got) in enumerate(zip(sample["expected_hex"].split(), sample["actual_hex"].split())):
+                if want != got:
+                    print(f"    Unicode sample at offset {i} · expected {want}, got {got}")
+                    break
+        if b["status"] == "green" and case.startswith("bom-"):
+            for line in b["events"][-2]["text"].splitlines():
+                if ".encode(" in line:
+                    print("    " + line.strip())
+        if b["status"] == "ask":
+            print("    " + b["events"][-1]["text"])

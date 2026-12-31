@@ -6,7 +6,7 @@ from .stockroom import FILES, load
 
 
 def put(path, text):
-    path.write_text(text, encoding="utf-8")
+    path.write_bytes(text.encode("utf-8"))
 
 
 def save(path, obj):
@@ -21,7 +21,20 @@ def digest(files):
     return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
 
 
+def apply(files, trace, target):
+    files = files.copy()
+    for event in trace["events"]:
+        if event["role"] == "write":
+            name, body = event["text"].split("\n", 1)
+            if name != target or name != event["path"]:
+                raise ValueError("Unexpected write target")
+            files[name] = body
+    return files
+
+
 def snapshot(root, files, packet=None):
+    if packet is not None and not packet.strip():
+        raise ValueError("Empty handoff. Increase --budget before creating a checkpoint.")
     root.mkdir(parents=True, exist_ok=False)
     for name in FILES:
         put(root / name, files[name])
@@ -32,4 +45,6 @@ def snapshot(root, files, packet=None):
 def restore(root):
     files = load(root)
     packet = (root / "HANDOFF.md").read_bytes().decode("utf-8")
+    if not packet.strip():
+        raise ValueError(f"Empty HANDOFF.md in {root}. Check the handoff before resuming.")
     return files, packet

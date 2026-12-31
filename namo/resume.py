@@ -14,6 +14,7 @@ def resume(checkpoint, output, trust=False):
     trace = session(Codex(), files, packet, trust, lambda line: print("B ", line, flush=True))
     snapshot(output / "code", files)
     save(output / "session.json", {**trace, "base_sha256": before})
+    return trace["status"]
 
 
 if __name__ == "__main__":
