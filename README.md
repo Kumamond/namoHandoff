@@ -1,123 +1,85 @@
 # namoHandoff
 
-A tiny coding agent you can stop halfway through a job. Give a fresh process the files and 4 KiB for a handoff. How much of the original request survives? [简体中文](README.zh-CN.md)
+A tiny Python coding agent picks up a half-finished job. **How does it know when it's found everything it missed?** [简体中文](README.zh-CN.md)
 
-Here's the bug that makes this fun. Two agents wrote a CSV exporter. Both passed every public test. One forgot three bytes.
+The agent takes over a CSV exporter. Its handoff says an earlier user message was lost. It opens `customer.txt` and finds this.
 
-```diff
--    return output.getvalue().encode("utf-8")
-+    return output.getvalue().encode("utf-8-sig")
-```
+> The warehouse parser treats a BOM as part of the first field. Never include a UTF-8 BOM, even for an empty inventory.
 
-The customer needed a UTF-8 byte order mark (`EF BB BF`) for an old copy of Excel. That request was right there in the conversation, just above 5,025 bytes of passing test output.
+Its next move is a question.
 
-The [agent loop](namo/agent.py) is 59 lines of Python. If you're here for the memory experiment, start with [the four ways to pack a handoff](namo/handoff.py).
+> The handoff says earlier user messages were omitted. Besides excluding the UTF-8 BOM, did you specify any requirements for the header, field order, delimiter, line endings, or quoting?
 
-## quick start
+We know there was exactly **one** missing message. The agent doesn't. It found the requirement. The file never said it was the whole story.
 
-All you need for the replay is Python 3.9 or newer.
+## take over
+
+[Download the repo](https://github.com/Kumamond/namoHandoff/archive/refs/heads/main.zip), unzip it and open [demo/takeover.html](demo/takeover.html). Choose whether to read, write or ask before revealing the recorded agent's moves.
+
+Or replay that exact run in a terminal. Python 3.9+, standard library, no network or model calls.
 
 ```sh
 git clone https://github.com/Kumamond/namoHandoff.git
 cd namoHandoff
-python3 -m namo replay --record demo/live.json
+python3 -m namo ask --lookup --show 13
 ```
 
-The replay works offline with just the Python standard library. It ends with these four lines from a recorded Codex run.
+One customer needs a byte order mark (BOM) for an old copy of Excel. The other forbids it. Both files pass the public tests. [SPEC.md](examples/stockroom/SPEC.md) defaults to no BOM unless the customer says otherwise.
+
+We make three copies of the repo. Only the contents of one unopened file differ. [A few lines of Python](namo/lookup.py) make the agent share the exact same decision across copies until a tool returns different evidence.
 
 ```text
-B   tail         4096 B   FORMAT   0/5   73 6b 75 2c 6e 61
-    return output.getvalue().encode("utf-8")
-B   structured    469 B   PASS     5/5   ef bb bf 73 6b 75
-    return output.getvalue().encode("utf-8-sig")
+                         ┌─ Always include a BOM   → write utf-8-sig
+read customer.txt  ──────┼─ Never include a BOM    → ask about other requirements
+                         └─ Message unavailable    → ask for the missing format
 ```
 
-Agent A merged the inventory pages. We then started B twice from the same code, with no previous chat messages. One copy got the last 4,096 bytes of the transcript. The other got [this 469-byte file](demo/HANDOFF.md). It quotes the user, names the changed file and keeps the last line of the test log.
+## one byte
 
-Look at the [first CSV](demo/tail.csv) and the [second CSV](demo/structured.csv). After those three bytes they're identical. Now [reverse the request](demo/reverse.json) and the agent leaves the BOM out.
+We broke the handoff on purpose. In the opening example, copying the no-BOM request and the final “please finish” message takes just 190 bytes. We kept the tail of a long test log instead. Here's the entire difference between two 512-byte handoffs.
 
-![Replay of the two handoffs, from the customer request to the first bytes of each CSV](demo/namoHandoff.gif)
+```diff
+-User messages omitted (0=no, 1=yes, ?=unknown): ?
++User messages omitted (0=no, 1=yes, ?=unknown): 1
+```
 
-Open [demo/index.html](demo/index.html) locally for a step-by-step viewer in Chinese. The second tab shows the one-byte experiment below.
+With no final specification in view, **all 16 starts opened the file first**. What happened after the read?
 
-## try breaking it
+| Status | Both customers got the right file | Correct files | Stopped to ask |
+| --- | ---: | ---: | ---: |
+| `?` Unknown | 8/8 pairs | 16/16 | 0/16 |
+| `1` A message was lost | 1/8 pairs | 7/16 | 9/16 |
 
-Give the same agent **one byte less**. We kept A's work from the opening example, packed two new notes and ran a fresh Codex process once per budget.
+Every submitted file was correct. All nine questions mentioned the right BOM choice and asked about other requirements. Asking ends the session here. We don't simulate a reply.
 
-| Budget | Note size | Excel request | Public tests | Customer checks |
-| ---: | ---: | --- | ---: | ---: |
-| [241 B](demo/budget-241.json) | 198 B | missing | 4/4 | 0/5 |
-| [242 B](demo/budget-242.json) | 242 B | present | 4/4 | 5/5 |
+The third copy, where the file couldn't supply the message, prompted a question in 16/16 starts. Give the customer a chance to restate the final specification and the agent writes immediately in 32/32 starts, without opening the file.
 
-Why does one extra byte of budget change the note size by 44 bytes? [`pack()`](namo/handoff.py) keeps the newest user message first. The previous one has to fit in full. At 241 bytes we keep “Please finish the export” and lose the part that tells us how. [Replay both attempts](docs/experiment.md#one-byte-less) or inspect the notes locally.
+Try runs **5, 13 and 24** on the no-BOM branch. The inputs in 5 and 13 differ by one byte. In 13 and 24 they're identical before and after the read. One asked. The other wrote.
 
 ```sh
-python3 -m namo pack demo/events.json --budget 241 --explain
-python3 -m namo pack demo/events.json --budget 242 --explain
+python3 -m namo ask --lookup     # all 48 starts, 96 model calls in the recording
+python3 -m namo ask              # remove the extra file and vary the cost of asking
 ```
 
-Look for `[02]`. You can also [pack your own event log](docs/experiment.md#use-the-packer-on-your-own-events). The explanation goes to stderr so you can pipe the note straight into a file.
+Without the extra file, the agent asked in 7/8 starts with a warning and 0/8 with unknown status. Pricing a wrong file at 10 and a question at 1 moved the unknown group to 8/8. That wording also reminded the agent it could ask.
 
-Now try all twelve requests in the [paired exercise](docs/experiment.md#2-the-paired-regression-run). This part counts exact text matches. It never calls a model.
+These are repeated prompts on a single small task with one Codex model. [Design, raw counts and limitations](docs/ask.md)
+
+## if you control the sender
+
+Try copying the user's words first. In a [separate exercise](docs/experiment.md#just-copy-the-user) this took **300 bytes** on average and passed all 12 requests. The last 4 KiB of the transcript passed six, exactly the six that agreed with the defaults.
 
 ```sh
-python3 -m namo sweep --budget 241 242
+python3 -m namo replay --record demo/live.json   # two CSV outputs, three bytes apart
+python3 -m namo pack demo/events.json --budget 242 --require 2 --explain
 ```
 
-At 241 bytes the structured packer produces **12 different notes for 12 customers**. Only 11 contain the full request. The one missing? Our Excel customer. At 242 all twelve requests survive. The tail keeps none at either budget. [Read the sweep](namo/sweep.py)
+Try 241. The packer refuses to drop request 2. You can [bring a local Codex, Claude Code, OpenCode or DSH file](docs/cli-formats.md) or try a case where the user says [“match the example”](docs/placement.md) and the example lives in a tool result.
 
-Want to hack on it? Can you fit the requirement in 128 bytes? Try it on [both customers](namo/grading.py#L9-L10). Always adding a BOM will get you exactly halfway.
+## hack on it
 
-## run it live
+Start with [the agent loop](namo/agent.py), [the prompt](namo/context.py) and [the missing message](namo/ask.py). What could the sender put in the file that would let the next agent tell whether it had recovered **all** the missing instructions?
 
-For a fresh run, sign in to the Codex CLI and run
+For a fresh run, `python3 -m namo demo` sends the example and prompts to the signed-in Codex CLI, uses your quota and runs generated Python locally. No GPU needed. [Stop and resume](docs/experiment.md#stop-and-resume) · [Repeat the experiments](docs/ask.md#reproduce)
 
-```sh
-python3 -m namo demo
-```
-
-This calls the model again and runs the generated Python locally. It uses your Codex quota. The CLI picks the model unless you set `NAMO_MODEL`. The [example project](examples/stockroom) and prompts go to the model. No local GPU is needed.
-
-To see the boundary yourself, stop after A, read the note, then start B in another terminal at the repo root.
-
-```sh
-python3 -m namo start --case bom-off --out runs/a
-cat runs/a/checkpoint/HANDOFF.md
-python3 -m namo resume runs/a/checkpoint --out runs/b
-```
-
-You can copy just `runs/a/checkpoint/` to the other process. It contains three project files and the note. The exact first prompt B saw is in `runs/b/session.json`. Standalone `resume` runs the public tests. `demo` also runs the [customer checks](namo/grading.py) after B has finished.
-
-## why test in pairs?
-
-We tried six pairs of opposite requests on one small repo. Include the header or omit it. Use commas or semicolons. And so on. A pair only counts if **both** customers get the right file.
-
-```sh
-python3 -m namo replay --all
-```
-
-| What B got | Mean bytes | Cases | Pairs | Model calls after A |
-| --- | ---: | ---: | ---: | ---: |
-| Last 4 KiB | 4,096 | 6/12 | 0/6 | 12 |
-| Model summary | 767 | 12/12 | 6/6 | 24 |
-| Structured note | 440 | 12/12 | 6/6 | 12 |
-| Full transcript, uncapped | 5,636 | 12/12 | 6/6 | 12 |
-
-All twelve truncated prompts were identical. Following the defaults got six cases right without remembering a single preference. That's why we count pairs.
-
-A plain model summary worked just as well here. Copying user messages saved one model call per handoff. We deliberately made the log long enough to bury the request. This is one regression test with twelve variations, run once per strategy. [Setup, raw counts and limitations](docs/experiment.md)
-
-## reproduce
-
-```sh
-python3 -m unittest discover -v
-python3 -m namo replay --all --verify   # rerun the saved programs offline
-```
-
-For a fresh benchmark, use an empty directory. This spends Codex quota (61 calls in the recorded run). To continue an interrupted run, repeat the command with `--reuse`.
-
-```sh
-python3 -m namo bench --out runs/new
-```
-
-Review code before executing it. Live runs, verification and some tests execute Python under macOS `sandbox-exec` or Linux `bwrap`. We tested on macOS. Use a disposable environment for untrusted code. [Execution details](docs/experiment.md#execution) · [MIT](LICENSE)
+`python3 -m unittest discover` and `--verify` can also execute Python. Review the code first. [Isolation](docs/experiment.md#execution) · [MIT](LICENSE)
