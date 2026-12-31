@@ -1,0 +1,126 @@
+import copy
+import unittest
+
+from namo.agent import session
+from namo.context import message, prompt, transcript
+from namo.experiment import branch
+from namo.grading import CASES, PAIRS
+from namo.handoff import POLICIES, pack
+from namo.replay import RECORDING, apply, audit
+from namo.stockroom import load
+from namo.storage import read
+
+
+class FakeModel:
+    def __init__(self, *actions):
+        self.actions = iter(actions)
+        self.calls = []
+
+    def __call__(self, request, schema=None):
+        self.calls.append(request)
+        return next(self.actions)
+
+
+class PacketTests(unittest.TestCase):
+    def setUp(self):
+        self.events = [
+            message("user", "客户要求保留 UTF-8 BOM。"),
+            message("write", "x.py\npass", path="x.py"),
+            message("test", "detail\n" * 1000 + "2 passed"),
+            message("user", "继续导出。"),
+        ]
+
+    def test_works_in_bytes(self):
+        for budget in [1, 2, 3, 15, 50, 64, 100, 4096]:
+            for policy in ("tail", "summary", "structured"):
+                model = FakeModel({"summary": "库存🌱" * 1000})
+                packet = pack(self.events, budget, policy, model)
+                self.assertLessEqual(len(packet.encode()), budget)
+                self.assertNotIn("�", packet)
+
+    def test_source_refs_and_evidence(self):
+        doc = pack(self.events)
+        self.assertIn("[01] 客户要求保留 UTF-8 BOM。", doc)
+        self.assertIn("[02] Updated x.py", doc)
+        self.assertIn("[03] 2 passed", doc)
+        self.assertNotIn("detail", doc)
+        self.assertNotIn("BOM", pack(self.events, policy="tail"))
+        self.assertEqual(pack(self.events, 1, "full"), transcript(self.events))
+
+    def test_rejects_invalid_settings(self):
+        for budget in (0, -1):
+            with self.assertRaises(ValueError):
+                pack([], budget)
+        with self.assertRaises(ValueError):
+            pack([], policy="mystery")
+
+    def test_session_is_bounded_and_paths_are_not_shell_commands(self):
+        files = load()
+        bad = {"tool": "write", "path": "../outside", "text": "surprise"}
+        model = FakeModel(bad, {"tool": "read", "path": "catalog.py", "text": ""},
+                          {"tool": "ask", "path": "", "text": "Which format?"})
+        result = session(model, files, "Start export")
+        self.assertEqual(files, load())
+        self.assertEqual(result["status"], "ask")
+        self.assertEqual(result["first_request"], prompt(files, "exporter.py", [], "Start export"))
+        self.assertNotIn("Current session:", result["first_request"])
+        self.assertEqual([e["role"] for e in result["events"]], ["error", "read", "ask"])
+        self.assertEqual(session(FakeModel(*[bad]*6), files, "")["status"], "limit")
+
+
+class RecordingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.run_data = read(RECORDING)
+
+    def test_blind_baseline_identical_in_each_pair(self):
+        for first, second in PAIRS:
+            a, b = (branch(self.run_data["a"], name) for name in (first, second))
+            self.assertEqual(pack(a, policy="tail"), pack(b, policy="tail"))
+            self.assertNotEqual(pack(a), pack(b))
+            self.assertIn(CASES[first][0], pack(a))
+
+    def test_complete_and_consistent(self):
+        rows = audit(self.run_data)
+        pairs = [(r["score"]["case"], r["score"]["policy"]) for r in rows]
+        self.assertCountEqual(pairs, [(c, p) for c in CASES for p in POLICIES])
+
+    def test_live_files_match_the_run(self):
+        folder = RECORDING.parent
+        live = read(folder / "live.json")
+        events = branch(live["a"], "bom-on")
+        self.assertEqual(events, read(folder / "events.json"))
+        self.assertIn(CASES["bom-on"][0], live["a"]["first_request"])
+        self.assertEqual(pack(events).encode(), (folder / "HANDOFF.md").read_bytes())
+        base = apply(load(), live["a"], "catalog.py")
+        self.assertEqual(base["catalog.py"], (folder / "catalog.py").read_text())
+        for trial in audit(live):
+            name = trial["score"]["policy"]
+            files = apply(base, trial["b"], "exporter.py")
+            self.assertEqual(files["exporter.py"], (folder / (name + ".py")).read_text())
+            csv = (folder / (name + ".csv")).read_bytes()
+            self.assertEqual(csv[:24].hex(" "), trial["score"]["checks"]["unicode"]["actual_hex"])
+        self.assertEqual((folder / "structured.csv").read_bytes(),
+                         b"\xef\xbb\xbf" + (folder / "tail.csv").read_bytes())
+
+    def test_opposite_request_in_standalone_run(self):
+        reverse = read(RECORDING.parent / "reverse.json")
+        [trial] = audit(reverse)
+        self.assertIn(CASES["bom-off"][0], reverse["a"]["first_request"])
+        self.assertTrue(trial["score"]["passed"])
+        self.assertNotIn(CASES["bom-on"][0], trial["b"]["first_request"])
+
+    def test_rejects_incorrect_metrics_and_duplicate_rows(self):
+        bad = copy.deepcopy(self.run_data)
+        bad["trials"][0]["score"]["output"] += 1
+        with self.assertRaisesRegex(ValueError, "output"):
+            audit(bad)
+        duplicate = self.run_data["trials"][:1] * 2
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            audit(dict(self.run_data, trials=duplicate))
+
+    def test_rejects_extra_history(self):
+        bad = copy.deepcopy(self.run_data)
+        bad["trials"][0]["b"]["first_request"] += " Old session leak."
+        with self.assertRaisesRegex(ValueError, "fresh context"):
+            audit(bad)
