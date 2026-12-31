@@ -143,7 +143,7 @@ class CheckpointTests(unittest.TestCase):
 
     def test_standalone_resume_signals_unfinished_work(self):
         for status, action in [("ask", "ask"), ("limit", "read")]:
-            model = FakeModel(*[dict(tool=action, path="SPEC.md", text="Which format?")] * 6)
+            model = FakeModel(*[{"tool": action, "path": "SPEC.md", "text": "Which format?"}] * 6)
             with tempfile.TemporaryDirectory() as tmp, patch("namo.__main__.sandbox"), \
                     patch("namo.resume.Codex", return_value=model), contextlib.redirect_stdout(io.StringIO()):
                 path = Path(tmp)

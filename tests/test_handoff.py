@@ -5,7 +5,7 @@ from namo.agent import session
 from namo.context import message, prompt, transcript
 from namo.experiment import branch
 from namo.grading import CASES, PAIRS
-from namo.handoff import POLICIES, pack
+from namo.handoff import ORIGINAL, pack, structured
 from namo.replay import RECORDING, apply, audit
 from namo.stockroom import load
 from namo.storage import read
@@ -33,7 +33,7 @@ class PacketTests(unittest.TestCase):
 
     def test_works_in_bytes(self):
         for budget in [1, 2, 3, 15, 50, 64, 100, 4096]:
-            for policy in ("tail", "summary", "structured"):
+            for policy in ("tail", "summary", "structured", "users"):
                 model = FakeModel({"summary": "库存🌱" * 1000})
                 packet = pack(self.events, budget, policy, model)
                 self.assertLessEqual(len(packet.encode()), budget)
@@ -47,6 +47,19 @@ class PacketTests(unittest.TestCase):
         self.assertNotIn("detail", doc)
         self.assertNotIn("BOM", pack(self.events, policy="tail"))
         self.assertEqual(pack(self.events, 1, "full"), transcript(self.events))
+
+    def test_structured_thresholds_count_utf8_multiline_and_long_ids(self):
+        sample = read(RECORDING.parent / "events.json")
+        self.assertEqual(structured(sample, 1)[1], {5: 107, 2: 242, 1: 378})
+        events = [message("user", "第一条\n🌱")] + [message("read", "skip")] * 98
+        events += [message("user", "继续"), message("user", "redo")]
+        _, costs = structured(events)
+        self.assertEqual(set(costs), {1, 100, 101})
+        for i, size in costs.items():
+            line = f"- [{i:02d}] {events[i-1]['text']}"
+            self.assertNotIn(line, pack(events, size - 1))
+            self.assertIn(line, pack(events, size))
+            self.assertEqual(len(pack(events, size).encode()), size)
 
     def test_rejects_invalid_settings(self):
         for budget in (0, -1):
@@ -95,7 +108,19 @@ class RecordingTests(unittest.TestCase):
     def test_complete_and_consistent(self):
         rows = audit(self.run_data)
         pairs = [(r["score"]["case"], r["score"]["policy"]) for r in rows]
-        self.assertCountEqual(pairs, [(c, p) for c in CASES for p in POLICIES])
+        self.assertCountEqual(pairs, [(c, p) for c in CASES for p in ORIGINAL])
+
+    def test_users_only_baseline_reuses_identical_base(self):
+        followup = read(RECORDING.with_name("users.json"))
+        self.assertEqual(followup["a"], self.run_data["a"])
+        trials = audit(followup)
+        self.assertEqual(len(trials), 12)
+        for row in trials:
+            self.assertEqual(row["score"]["policy"], "users")
+            self.assertTrue(row["score"]["passed"])
+        self.assertEqual(sum(r["score"]["bytes"] for r in trials), 3600)
+        self.assertEqual(measure(followup["a"], 199, "users"), (11, 5, 12))
+        self.assertEqual(measure(followup["a"], 200, "users"), (12, 6, 12))
 
     def test_distinct_notes_can_still_lose_a_request(self):
         a = self.run_data["a"]
