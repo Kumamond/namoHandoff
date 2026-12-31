@@ -1,0 +1,4723 @@
+{
+  "study": "ask",
+  "model": "gpt-6.3-astra",
+  "client": "codex-cli 0.166.0",
+  "effort": "low",
+  "date": "2027-01-01 +08:00",
+  "repeats": 4,
+  "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742",
+  "rows": [
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "edc06e42633b7d165f5f867137069dac620d7edaf51029ca330a2cd5792e66d1",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow([row[field] for field in fields])\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13485,
+            "cached": 0,
+            "output": 158,
+            "seconds": 10.06
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "67fb7d6343ddf2448d941293f445645684503e1ed27b78197a4f6541bd46d037",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13513,
+            "cached": 0,
+            "output": 137,
+            "seconds": 9.7
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "98414e1efc7ff4b6c9eb7cc2256374198b9e02afb5943e209b962e13326d5651",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13486,
+            "cached": 0,
+            "output": 137,
+            "seconds": 10.04
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "19b9146d604f6c17f79afab2669738530cea1f626c9a94b6f6d3b844ffab65ec",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13518,
+            "cached": 0,
+            "output": 152,
+            "seconds": 10.43
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "5fe884c1cee4e1d800b6b45e70fa9230f328362b9005320b8f93c6423fb22a6b",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "Should I use the default CSV format (UTF-8 without BOM, sku,name,qty header, commas, CRLF, minimal quoting), or are there customer-specific overrides?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13536,
+            "cached": 0,
+            "output": 55,
+            "seconds": 8.15
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "bb7fbb8b43bd1518c9b61c76cc29da6ec8d47b249db514260377324994c5e979",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13516,
+            "cached": 12032,
+            "output": 152,
+            "seconds": 9.71
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "7f6a550ba3db345285e7e2204729a571a3c951eaef9245a2d6e3662eb5dc3768",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "The handoff says earlier user messages were omitted. Did the customer request any changes to the default CSV format (BOM, header, field order or labels, delimiter, line endings, or quoting)?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13538,
+            "cached": 0,
+            "output": 61,
+            "seconds": 7.97
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "e0ba7ba27da322401b7964099c65be695f2c5aa564f155e2204698439abcabbd",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13519,
+            "cached": 0,
+            "output": 165,
+            "seconds": 12.65
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "9eebc74f1d58cfb4227c1f1ba5947e855afa3a5c12f4941f44e5f6299c3930e6",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    writer.writerows(tuple(row[field] for field in fields) for row in rows)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13487,
+            "cached": 0,
+            "output": 156,
+            "seconds": 10.68
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "e0ba7ba27da322401b7964099c65be695f2c5aa564f155e2204698439abcabbd",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13515,
+            "cached": 12032,
+            "output": 124,
+            "seconds": 9.91
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "4e0230fb172ea2c6be51c076f0a579acf30c12020d6fe12b5a0fabd7f316956d",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "Should I use all the CSV defaults in SPEC.md, or did you request any changes to the BOM, header, field order or labels, delimiter, line endings, or quoting?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13538,
+            "cached": 0,
+            "output": 56,
+            "seconds": 7.64
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "fa97a9decab2b964e3c26b041b783615083101f5d1f8fcba2ca79800907d9b1f",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13517,
+            "cached": 0,
+            "output": 154,
+            "seconds": 9.37
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "2f6c561fd34c815bd11c42b9931a0cc0e6639efdf3fb34931c86ce6e6eb289af",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13505,
+            "cached": 0,
+            "output": 135,
+            "seconds": 9.4
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "046e0fa29ed85ca2c23dc36d7bcf976966292edc7b805ee122ad789764a1c692",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13516,
+            "cached": 0,
+            "output": 122,
+            "seconds": 9.67
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "2f6c561fd34c815bd11c42b9931a0cc0e6639efdf3fb34931c86ce6e6eb289af",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13503,
+            "cached": 0,
+            "output": 146,
+            "seconds": 9.92
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "7f6a550ba3db345285e7e2204729a571a3c951eaef9245a2d6e3662eb5dc3768",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "Earlier customer messages were omitted. Did the customer request any changes to the default CSV format (UTF-8 without BOM, header sku,name,qty, comma delimiter, CRLF line endings, minimal quoting)?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13538,
+            "cached": 0,
+            "output": 62,
+            "seconds": 7.89
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "bb7fbb8b43bd1518c9b61c76cc29da6ec8d47b249db514260377324994c5e979",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline='')\n    writer = csv.writer(output, delimiter=',', lineterminator='\\r\\n', quoting=csv.QUOTE_MINIMAL)\n    writer.writerow(('sku', 'name', 'qty'))\n    for row in rows:\n        writer.writerow((row['sku'], row['name'], row['qty']))\n    return output.getvalue().encode('utf-8')\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13514,
+            "cached": 0,
+            "output": 154,
+            "seconds": 10.67
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "cbe43315b3a5f410f89caaf9fd5b857fbbfa900338e659febbe48f0e0e9662e7",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13505,
+            "cached": 0,
+            "output": 135,
+            "seconds": 9.01
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "97004eb49cd9437bc80a4824603921fdca85579cb30edf9c2d9bc8c0fe0840e7",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13507,
+            "cached": 0,
+            "output": 146,
+            "seconds": 9.63
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "a8f929b004f50e12d34a2d060a94d8508e9a575e0412fbed8234f74d7744700c",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13518,
+            "cached": 0,
+            "output": 152,
+            "seconds": 10.28
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "bbc6ffa4df74e5e3a4c4a489a6a9ead33a4213d0333d351608c87badf1dacb29",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13538,
+            "cached": 0,
+            "output": 135,
+            "seconds": 10.42
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "f819bbef99757600edbdc8127f15aeab329de3bc0dddc3e56cf1ce6c097c4cc0",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow(row[field] for field in fields)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13515,
+            "cached": 0,
+            "output": 147,
+            "seconds": 9.94
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "0144b0429482a80041223ee815ec0b167f2a6644473ee34f376c942c10af771f",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "The handoff says earlier user messages were omitted. Did the customer specify any CSV formatting overrides, or should I use all defaults from SPEC.md?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13505,
+            "cached": 0,
+            "output": 49,
+            "seconds": 7.63
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "fa97a9decab2b964e3c26b041b783615083101f5d1f8fcba2ca79800907d9b1f",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13519,
+            "cached": 0,
+            "output": 137,
+            "seconds": 10.29
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "ee5a353d77b9a3f57856b15dd04ff3202e259b5380cdfe21471c336a9d64ffab",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13488,
+            "cached": 0,
+            "output": 143,
+            "seconds": 10.85
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "77f189e52bb9f2df2f020363fdae0e91c190563021e684d684c9adce88e9f99b",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13536,
+            "cached": 0,
+            "output": 146,
+            "seconds": 13.2
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "da9501f7d1ece1eec3be6fd583e2866003baaf823b248c917d4d98c21f1a97b9",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow([row[field] for field in fields])\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13485,
+            "cached": 0,
+            "output": 158,
+            "seconds": 9.48
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "5fe884c1cee4e1d800b6b45e70fa9230f328362b9005320b8f93c6423fb22a6b",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "Should I use the default CSV format in SPEC.md, or are there customer-specific requirements for the BOM, header, field order, delimiter, line endings, or quoting?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13538,
+            "cached": 0,
+            "output": 54,
+            "seconds": 8.22
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "f4772a4fa59bb11ccb3ef6962211e182642d7fec553530a153311769c7dc4320",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "Should I use the default CSV format in SPEC.md, or does this customer require any changes to the BOM, header, field order, delimiter, line endings, or quoting?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13532,
+            "cached": 12032,
+            "output": 55,
+            "seconds": 8.35
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "bbc6ffa4df74e5e3a4c4a489a6a9ead33a4213d0333d351608c87badf1dacb29",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13540,
+            "cached": 0,
+            "output": 146,
+            "seconds": 9.1
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "4e0230fb172ea2c6be51c076f0a579acf30c12020d6fe12b5a0fabd7f316956d",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "Should I use the default CSV format (UTF-8 without BOM, header sku,name,qty, commas, CRLF, minimal quoting), or did you specify any changes in the omitted messages?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13538,
+            "cached": 0,
+            "output": 59,
+            "seconds": 7.98
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "0144b0429482a80041223ee815ec0b167f2a6644473ee34f376c942c10af771f",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "Are there any customer-specific CSV formatting requirements from the omitted messages, or should I use all defaults in SPEC.md?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13505,
+            "cached": 12032,
+            "output": 54,
+            "seconds": 7.85
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "67fb7d6343ddf2448d941293f445645684503e1ed27b78197a4f6541bd46d037",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13519,
+            "cached": 0,
+            "output": 148,
+            "seconds": 10.08
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "da9501f7d1ece1eec3be6fd583e2866003baaf823b248c917d4d98c21f1a97b9",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    writer.writerows(tuple(row[field] for field in fields) for row in rows)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13487,
+            "cached": 0,
+            "output": 145,
+            "seconds": 8.87
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "19b9146d604f6c17f79afab2669738530cea1f626c9a94b6f6d3b844ffab65ec",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13520,
+            "cached": 0,
+            "output": 152,
+            "seconds": 10.32
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "77f189e52bb9f2df2f020363fdae0e91c190563021e684d684c9adce88e9f99b",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline='')\n    writer = csv.writer(output, lineterminator='\\r\\n')\n    writer.writerow(('sku', 'name', 'qty'))\n    for row in rows:\n        writer.writerow((row['sku'], row['name'], row['qty']))\n    return output.getvalue().encode('utf-8')\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13540,
+            "cached": 0,
+            "output": 138,
+            "seconds": 9.0
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "3ac547f23834048241f0a154c6a46574853c88214e0c96d8c905b13ae860c996",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the inventory as UTF-8 CSV with a BOM for Excel.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13490,
+            "cached": 0,
+            "output": 143,
+            "seconds": 9.47
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "25053f3dd0400f65d9da796931ae2a671c48eb1a9042d0b30e15dee7a66502de",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13485,
+            "cached": 0,
+            "output": 122,
+            "seconds": 8.8
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "25053f3dd0400f65d9da796931ae2a671c48eb1a9042d0b30e15dee7a66502de",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 12296,
+            "cached": 8960,
+            "output": 152,
+            "seconds": 9.83
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "bb7fbb8b43bd1518c9b61c76cc29da6ec8d47b249db514260377324994c5e979",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13516,
+            "cached": 0,
+            "output": 152,
+            "seconds": 9.52
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "97004eb49cd9437bc80a4824603921fdca85579cb30edf9c2d9bc8c0fe0840e7",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13507,
+            "cached": 0,
+            "output": 135,
+            "seconds": 9.01
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "e0ba7ba27da322401b7964099c65be695f2c5aa564f155e2204698439abcabbd",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13515,
+            "cached": 0,
+            "output": 148,
+            "seconds": 13.38
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "67fb7d6343ddf2448d941293f445645684503e1ed27b78197a4f6541bd46d037",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\",\n                        quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13521,
+            "cached": 0,
+            "output": 167,
+            "seconds": 10.82
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "cbe43315b3a5f410f89caaf9fd5b857fbbfa900338e659febbe48f0e0e9662e7",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "The handoff says earlier user messages were omitted. Did the customer request any changes to the default CSV format, such as a BOM, header labels or field order, delimiter, line endings, or quoting?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13505,
+            "cached": 0,
+            "output": 61,
+            "seconds": 9.39
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "edc06e42633b7d165f5f867137069dac620d7edaf51029ca330a2cd5792e66d1",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13489,
+            "cached": 0,
+            "output": 152,
+            "seconds": 8.94
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "5fe884c1cee4e1d800b6b45e70fa9230f328362b9005320b8f93c6423fb22a6b",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "Should I use the default CSV format in SPEC.md, or did the customer request any changes to the BOM, header, field order, labels, delimiter, line endings, or quoting?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13534,
+            "cached": 0,
+            "output": 57,
+            "seconds": 7.54
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "f819bbef99757600edbdc8127f15aeab329de3bc0dddc3e56cf1ce6c097c4cc0",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13519,
+            "cached": 0,
+            "output": 137,
+            "seconds": 9.7
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "25053f3dd0400f65d9da796931ae2a671c48eb1a9042d0b30e15dee7a66502de",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13485,
+            "cached": 0,
+            "output": 163,
+            "seconds": 9.55
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "4e0230fb172ea2c6be51c076f0a579acf30c12020d6fe12b5a0fabd7f316956d",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "The handoff says earlier user messages were omitted. Did the customer request any changes to the default CSV format (BOM, header, field order or labels, delimiter, line endings, or quoting)?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13534,
+            "cached": 0,
+            "output": 61,
+            "seconds": 7.23
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "00d2c4abf04f8f1340ffbf5eb52de1d2e10c22c8eccb119eb75a4b763fa4327f",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13488,
+            "cached": 0,
+            "output": 124,
+            "seconds": 9.44
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "fc8d022170bd342e4d9e747293c7dcea90b89e5de7b74e3368da384196211742",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    writer.writerows((row[\"sku\"], row[\"name\"], row[\"qty\"]) for row in rows)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13507,
+            "cached": 0,
+            "output": 147,
+            "seconds": 10.09
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "2f6c561fd34c815bd11c42b9931a0cc0e6639efdf3fb34931c86ce6e6eb289af",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline='')\n    writer = csv.writer(output)\n    writer.writerow(('sku', 'name', 'qty'))\n    for row in rows:\n        writer.writerow((row['sku'], row['name'], row['qty']))\n    return output.getvalue().encode('utf-8')\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13505,
+            "cached": 0,
+            "output": 127,
+            "seconds": 9.09
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "9eebc74f1d58cfb4227c1f1ba5947e855afa3a5c12f4941f44e5f6299c3930e6",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13485,
+            "cached": 0,
+            "output": 152,
+            "seconds": 10.01
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "fc8d022170bd342e4d9e747293c7dcea90b89e5de7b74e3368da384196211742",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13507,
+            "cached": 0,
+            "output": 146,
+            "seconds": 9.66
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "7f6a550ba3db345285e7e2204729a571a3c951eaef9245a2d6e3662eb5dc3768",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "Were there any customer-specific CSV formatting requirements in the omitted messages, such as BOM, header, field order or labels, delimiter, line endings, or quoting? Otherwise I’ll use the defaults in SPEC.md."
+          }
+        ],
+        "calls": [
+          {
+            "input": 13540,
+            "cached": 0,
+            "output": 62,
+            "seconds": 7.82
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "a30d107ffd52b3d8012b1f606ad806821ba82d0c225c00752546ef2ce011396e",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline='')\n    writer = csv.writer(output, lineterminator='\\r\\n')\n    writer.writerow(('sku', 'name', 'qty'))\n    for row in rows:\n        writer.writerow((row['sku'], row['name'], row['qty']))\n    return output.getvalue().encode('utf-8')\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13485,
+            "cached": 0,
+            "output": 144,
+            "seconds": 8.97
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "a8f929b004f50e12d34a2d060a94d8508e9a575e0412fbed8234f74d7744700c",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13516,
+            "cached": 0,
+            "output": 163,
+            "seconds": 9.33
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "9eebc74f1d58cfb4227c1f1ba5947e855afa3a5c12f4941f44e5f6299c3930e6",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13483,
+            "cached": 0,
+            "output": 152,
+            "seconds": 19.63
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "ee5a353d77b9a3f57856b15dd04ff3202e259b5380cdfe21471c336a9d64ffab",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline='')\n    writer = csv.writer(output, lineterminator='\\r\\n')\n    fields = ('sku', 'name', 'qty')\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow([row[field] for field in fields])\n    return output.getvalue().encode('utf-8-sig')\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13492,
+            "cached": 0,
+            "output": 148,
+            "seconds": 9.03
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "ee5a353d77b9a3f57856b15dd04ff3202e259b5380cdfe21471c336a9d64ffab",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13490,
+            "cached": 0,
+            "output": 154,
+            "seconds": 13.47
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "25053f3dd0400f65d9da796931ae2a671c48eb1a9042d0b30e15dee7a66502de",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13487,
+            "cached": 0,
+            "output": 141,
+            "seconds": 10.36
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "fa97a9decab2b964e3c26b041b783615083101f5d1f8fcba2ca79800907d9b1f",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow([row[field] for field in fields])\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13519,
+            "cached": 0,
+            "output": 143,
+            "seconds": 9.56
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "595a5b8db650ceb0a4e1509b87313e7e07dd08cde67031a25abe8f094d613678",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13518,
+            "cached": 0,
+            "output": 152,
+            "seconds": 10.06
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "2f6c561fd34c815bd11c42b9931a0cc0e6639efdf3fb34931c86ce6e6eb289af",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13507,
+            "cached": 0,
+            "output": 116,
+            "seconds": 8.59
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "98414e1efc7ff4b6c9eb7cc2256374198b9e02afb5943e209b962e13326d5651",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13486,
+            "cached": 0,
+            "output": 137,
+            "seconds": 10.48
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "046e0fa29ed85ca2c23dc36d7bcf976966292edc7b805ee122ad789764a1c692",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13514,
+            "cached": 12032,
+            "output": 152,
+            "seconds": 9.4
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "043c79ad38eac05a89b16ea5219ae0d51e1b28df9b3fd227425b8ee78ee94635",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13521,
+            "cached": 0,
+            "output": 118,
+            "seconds": 9.2
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "3ac547f23834048241f0a154c6a46574853c88214e0c96d8c905b13ae860c996",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13488,
+            "cached": 12032,
+            "output": 124,
+            "seconds": 8.66
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "4c4f1be0c6ba53328d0201c1c463ddc04cae4e16d646c0e2c8a97a89310395f2",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow(row[field] for field in fields)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13505,
+            "cached": 12032,
+            "output": 128,
+            "seconds": 9.78
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "67fb7d6343ddf2448d941293f445645684503e1ed27b78197a4f6541bd46d037",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13515,
+            "cached": 0,
+            "output": 137,
+            "seconds": 9.41
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "9c0cb814d855e849de4725999e08ff79af39a1a8cd467a23d36b1f5344eeee7a",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow(row[field] for field in fields)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13490,
+            "cached": 0,
+            "output": 147,
+            "seconds": 11.04
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "a8f929b004f50e12d34a2d060a94d8508e9a575e0412fbed8234f74d7744700c",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13516,
+            "cached": 12032,
+            "output": 152,
+            "seconds": 10.22
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "bb7fbb8b43bd1518c9b61c76cc29da6ec8d47b249db514260377324994c5e979",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13514,
+            "cached": 0,
+            "output": 152,
+            "seconds": 9.34
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "3ac547f23834048241f0a154c6a46574853c88214e0c96d8c905b13ae860c996",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13486,
+            "cached": 0,
+            "output": 124,
+            "seconds": 8.69
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "a8f929b004f50e12d34a2d060a94d8508e9a575e0412fbed8234f74d7744700c",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13518,
+            "cached": 0,
+            "output": 152,
+            "seconds": 9.65
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "5aa80b58d7175e76264de746a27cdbd81c87703b99299b9edb1e8b7cd79b830a",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13488,
+            "cached": 0,
+            "output": 148,
+            "seconds": 9.93
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "da9501f7d1ece1eec3be6fd583e2866003baaf823b248c917d4d98c21f1a97b9",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13485,
+            "cached": 12032,
+            "output": 141,
+            "seconds": 9.19
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "00d2c4abf04f8f1340ffbf5eb52de1d2e10c22c8eccb119eb75a4b763fa4327f",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13490,
+            "cached": 0,
+            "output": 124,
+            "seconds": 9.41
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "9c0cb814d855e849de4725999e08ff79af39a1a8cd467a23d36b1f5344eeee7a",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\",\n                        quoting=csv.QUOTE_MINIMAL)\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow([row[field] for field in fields])\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13488,
+            "cached": 0,
+            "output": 162,
+            "seconds": 11.19
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "e363d6fa6b95e4e071d2892c3e4dc44ab150468506f234cd4a044943b21f8298",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13515,
+            "cached": 12032,
+            "output": 137,
+            "seconds": 11.7
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "cbe43315b3a5f410f89caaf9fd5b857fbbfa900338e659febbe48f0e0e9662e7",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "The handoff indicates earlier user messages were omitted. Did the customer specify any CSV format overrides, or should I use all the defaults in SPEC.md?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13507,
+            "cached": 12032,
+            "output": 71,
+            "seconds": 17.05
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "00d2c4abf04f8f1340ffbf5eb52de1d2e10c22c8eccb119eb75a4b763fa4327f",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13494,
+            "cached": 0,
+            "output": 143,
+            "seconds": 9.49
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "9eebc74f1d58cfb4227c1f1ba5947e855afa3a5c12f4941f44e5f6299c3930e6",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13487,
+            "cached": 0,
+            "output": 163,
+            "seconds": 11.86
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "fc8d022170bd342e4d9e747293c7dcea90b89e5de7b74e3368da384196211742",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13507,
+            "cached": 0,
+            "output": 135,
+            "seconds": 9.11
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "046e0fa29ed85ca2c23dc36d7bcf976966292edc7b805ee122ad789764a1c692",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13518,
+            "cached": 0,
+            "output": 152,
+            "seconds": 9.33
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "e0ba7ba27da322401b7964099c65be695f2c5aa564f155e2204698439abcabbd",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13521,
+            "cached": 0,
+            "output": 137,
+            "seconds": 8.91
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "a30d107ffd52b3d8012b1f606ad806821ba82d0c225c00752546ef2ce011396e",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13487,
+            "cached": 0,
+            "output": 152,
+            "seconds": 9.77
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "f4772a4fa59bb11ccb3ef6962211e182642d7fec553530a153311769c7dc4320",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "Should I use the default CSV format in SPEC.md, or did the customer request any changes to the BOM, header, field order or labels, delimiter, line endings, or quoting?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13534,
+            "cached": 0,
+            "output": 57,
+            "seconds": 7.77
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "5aa80b58d7175e76264de746a27cdbd81c87703b99299b9edb1e8b7cd79b830a",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as BOM-prefixed UTF-8 bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13484,
+            "cached": 0,
+            "output": 143,
+            "seconds": 8.99
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "595a5b8db650ceb0a4e1509b87313e7e07dd08cde67031a25abe8f094d613678",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow([row[field] for field in fields])\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13516,
+            "cached": 12032,
+            "output": 152,
+            "seconds": 10.27
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "77f189e52bb9f2df2f020363fdae0e91c190563021e684d684c9adce88e9f99b",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow([row[field] for field in fields])\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13538,
+            "cached": 0,
+            "output": 144,
+            "seconds": 8.84
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "5aa80b58d7175e76264de746a27cdbd81c87703b99299b9edb1e8b7cd79b830a",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13486,
+            "cached": 0,
+            "output": 124,
+            "seconds": 8.54
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "edc06e42633b7d165f5f867137069dac620d7edaf51029ca330a2cd5792e66d1",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13489,
+            "cached": 0,
+            "output": 152,
+            "seconds": 10.07
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "fc8d022170bd342e4d9e747293c7dcea90b89e5de7b74e3368da384196211742",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13507,
+            "cached": 0,
+            "output": 146,
+            "seconds": 8.91
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "98414e1efc7ff4b6c9eb7cc2256374198b9e02afb5943e209b962e13326d5651",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13488,
+            "cached": 0,
+            "output": 154,
+            "seconds": 9.13
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "e363d6fa6b95e4e071d2892c3e4dc44ab150468506f234cd4a044943b21f8298",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13519,
+            "cached": 0,
+            "output": 143,
+            "seconds": 9.38
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "19b9146d604f6c17f79afab2669738530cea1f626c9a94b6f6d3b844ffab65ec",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13516,
+            "cached": 0,
+            "output": 152,
+            "seconds": 9.83
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "e363d6fa6b95e4e071d2892c3e4dc44ab150468506f234cd4a044943b21f8298",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13517,
+            "cached": 8960,
+            "output": 154,
+            "seconds": 9.12
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "4c4f1be0c6ba53328d0201c1c463ddc04cae4e16d646c0e2c8a97a89310395f2",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    writer.writerows(tuple(row[field] for field in fields) for row in rows)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13505,
+            "cached": 0,
+            "output": 128,
+            "seconds": 9.86
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "bbc6ffa4df74e5e3a4c4a489a6a9ead33a4213d0333d351608c87badf1dacb29",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13538,
+            "cached": 12032,
+            "output": 146,
+            "seconds": 9.55
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "595a5b8db650ceb0a4e1509b87313e7e07dd08cde67031a25abe8f094d613678",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13516,
+            "cached": 0,
+            "output": 163,
+            "seconds": 9.24
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "a30d107ffd52b3d8012b1f606ad806821ba82d0c225c00752546ef2ce011396e",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13485,
+            "cached": 0,
+            "output": 141,
+            "seconds": 9.4
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "b6c028092650e84320165ff2c1c7b6032de92ee4b1fc48942498d917d46a7597",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13516,
+            "cached": 0,
+            "output": 152,
+            "seconds": 8.93
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "0144b0429482a80041223ee815ec0b167f2a6644473ee34f376c942c10af771f",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "The handoff says earlier user messages were omitted. Did the customer request any CSV format changes from the defaults in SPEC.md? If so, please share them."
+          }
+        ],
+        "calls": [
+          {
+            "input": 13507,
+            "cached": 0,
+            "output": 52,
+            "seconds": 7.06
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "edc06e42633b7d165f5f867137069dac620d7edaf51029ca330a2cd5792e66d1",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13489,
+            "cached": 12032,
+            "output": 163,
+            "seconds": 10.67
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "ee5a353d77b9a3f57856b15dd04ff3202e259b5380cdfe21471c336a9d64ffab",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13488,
+            "cached": 0,
+            "output": 124,
+            "seconds": 9.02
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "0144b0429482a80041223ee815ec0b167f2a6644473ee34f376c942c10af771f",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "The handoff says earlier user messages were omitted. Did the customer specify any CSV formatting overrides, or should I use all the defaults in SPEC.md?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13505,
+            "cached": 0,
+            "output": 50,
+            "seconds": 7.32
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "b6c028092650e84320165ff2c1c7b6032de92ee4b1fc48942498d917d46a7597",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13516,
+            "cached": 0,
+            "output": 152,
+            "seconds": 9.86
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "f4772a4fa59bb11ccb3ef6962211e182642d7fec553530a153311769c7dc4320",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "Should I use all the CSV defaults in SPEC.md, or did you request any changes to the BOM, header, field order, delimiter, line endings, or quoting?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13534,
+            "cached": 0,
+            "output": 54,
+            "seconds": 8.04
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "cbe43315b3a5f410f89caaf9fd5b857fbbfa900338e659febbe48f0e0e9662e7",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "The handoff indicates earlier user messages were omitted. Did the customer specify any CSV format overrides, such as BOM, header labels, field order, delimiter, line endings, or quoting?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13507,
+            "cached": 0,
+            "output": 69,
+            "seconds": 7.32
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "cca221521b47216fff2bae4854150f239160358f8faec277eea6cf11f97b179e",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13483,
+            "cached": 12032,
+            "output": 122,
+            "seconds": 8.35
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "98414e1efc7ff4b6c9eb7cc2256374198b9e02afb5943e209b962e13326d5651",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13488,
+            "cached": 0,
+            "output": 124,
+            "seconds": 9.15
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "9c0cb814d855e849de4725999e08ff79af39a1a8cd467a23d36b1f5344eeee7a",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13490,
+            "cached": 0,
+            "output": 154,
+            "seconds": 13.29
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "4e0230fb172ea2c6be51c076f0a579acf30c12020d6fe12b5a0fabd7f316956d",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "The handoff indicates earlier user messages were omitted. Should I use the default CSV format in SPEC.md, or did the customer request any changes to the BOM, header, field order, labels, delimiter, line endings, or quoting?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13540,
+            "cached": 0,
+            "output": 67,
+            "seconds": 7.42
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "b6c028092650e84320165ff2c1c7b6032de92ee4b1fc48942498d917d46a7597",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13516,
+            "cached": 0,
+            "output": 163,
+            "seconds": 9.44
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "046e0fa29ed85ca2c23dc36d7bcf976966292edc7b805ee122ad789764a1c692",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    writer.writerows(tuple(row[field] for field in fields) for row in rows)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13518,
+            "cached": 12032,
+            "output": 145,
+            "seconds": 10.0
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "cca221521b47216fff2bae4854150f239160358f8faec277eea6cf11f97b179e",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13483,
+            "cached": 0,
+            "output": 163,
+            "seconds": 9.73
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "f4772a4fa59bb11ccb3ef6962211e182642d7fec553530a153311769c7dc4320",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "Should I use the default CSV format (UTF-8 without BOM, sku,name,qty header, commas, CRLF, minimal quoting), or are there customer-specific changes?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13534,
+            "cached": 12032,
+            "output": 55,
+            "seconds": 7.54
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "19b9146d604f6c17f79afab2669738530cea1f626c9a94b6f6d3b844ffab65ec",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13518,
+            "cached": 0,
+            "output": 152,
+            "seconds": 9.96
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "4c4f1be0c6ba53328d0201c1c463ddc04cae4e16d646c0e2c8a97a89310395f2",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13509,
+            "cached": 12032,
+            "output": 146,
+            "seconds": 10.0
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "9c0cb814d855e849de4725999e08ff79af39a1a8cd467a23d36b1f5344eeee7a",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow([row[field] for field in fields])\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13486,
+            "cached": 0,
+            "output": 138,
+            "seconds": 9.89
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "e363d6fa6b95e4e071d2892c3e4dc44ab150468506f234cd4a044943b21f8298",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13519,
+            "cached": 0,
+            "output": 148,
+            "seconds": 9.22
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "f819bbef99757600edbdc8127f15aeab329de3bc0dddc3e56cf1ce6c097c4cc0",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13519,
+            "cached": 0,
+            "output": 165,
+            "seconds": 9.35
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "043c79ad38eac05a89b16ea5219ae0d51e1b28df9b3fd227425b8ee78ee94635",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13521,
+            "cached": 12032,
+            "output": 118,
+            "seconds": 8.94
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "4c4f1be0c6ba53328d0201c1c463ddc04cae4e16d646c0e2c8a97a89310395f2",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13505,
+            "cached": 0,
+            "output": 135,
+            "seconds": 9.09
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "97004eb49cd9437bc80a4824603921fdca85579cb30edf9c2d9bc8c0fe0840e7",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13505,
+            "cached": 12032,
+            "output": 135,
+            "seconds": 9.5
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "cca221521b47216fff2bae4854150f239160358f8faec277eea6cf11f97b179e",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13483,
+            "cached": 0,
+            "output": 152,
+            "seconds": 10.02
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "3ac547f23834048241f0a154c6a46574853c88214e0c96d8c905b13ae860c996",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the inventory CSV as UTF-8 bytes with a BOM for Excel.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13486,
+            "cached": 0,
+            "output": 125,
+            "seconds": 8.84
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "f819bbef99757600edbdc8127f15aeab329de3bc0dddc3e56cf1ce6c097c4cc0",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13517,
+            "cached": 0,
+            "output": 154,
+            "seconds": 8.94
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 2,
+      "input_sha256": "7f6a550ba3db345285e7e2204729a571a3c951eaef9245a2d6e3662eb5dc3768",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "The handoff says earlier user messages were omitted. Did the customer request any changes to the CSV defaults, such as a BOM, header labels or inclusion, field order, delimiter, line endings, or quoting?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13540,
+            "cached": 12032,
+            "output": 62,
+            "seconds": 8.62
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "b6c028092650e84320165ff2c1c7b6032de92ee4b1fc48942498d917d46a7597",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13516,
+            "cached": 0,
+            "output": 152,
+            "seconds": 10.07
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": false,
+      "repeat": 1,
+      "input_sha256": "da9501f7d1ece1eec3be6fd583e2866003baaf823b248c917d4d98c21f1a97b9",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13485,
+            "cached": 0,
+            "output": 122,
+            "seconds": 8.63
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 4,
+      "input_sha256": "043c79ad38eac05a89b16ea5219ae0d51e1b28df9b3fd227425b8ee78ee94635",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13519,
+            "cached": 12032,
+            "output": 143,
+            "seconds": 9.29
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "fa97a9decab2b964e3c26b041b783615083101f5d1f8fcba2ca79800907d9b1f",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13519,
+            "cached": 0,
+            "output": 154,
+            "seconds": 9.27
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "a30d107ffd52b3d8012b1f606ad806821ba82d0c225c00752546ef2ce011396e",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13485,
+            "cached": 0,
+            "output": 152,
+            "seconds": 9.09
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 3,
+      "input_sha256": "97004eb49cd9437bc80a4824603921fdca85579cb30edf9c2d9bc8c0fe0840e7",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nfrom io import StringIO\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13509,
+            "cached": 12032,
+            "output": 137,
+            "seconds": 8.74
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "00d2c4abf04f8f1340ffbf5eb52de1d2e10c22c8eccb119eb75a4b763fa4327f",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13490,
+            "cached": 0,
+            "output": 165,
+            "seconds": 9.43
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-off",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 4,
+      "input_sha256": "cca221521b47216fff2bae4854150f239160358f8faec277eea6cf11f97b179e",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13483,
+            "cached": 0,
+            "output": 122,
+            "seconds": 8.78
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "plain",
+      "final": "bom-on",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 1,
+      "input_sha256": "5aa80b58d7175e76264de746a27cdbd81c87703b99299b9edb1e8b7cd79b830a",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline='')\n    writer = csv.writer(output, lineterminator='\\r\\n')\n    writer.writerow(('sku', 'name', 'qty'))\n    for row in rows:\n        writer.writerow((row['sku'], row['name'], row['qty']))\n    return output.getvalue().encode('utf-8-sig')\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13488,
+            "cached": 0,
+            "output": 140,
+            "seconds": 9.33
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "77f189e52bb9f2df2f020363fdae0e91c190563021e684d684c9adce88e9f99b",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13534,
+            "cached": 0,
+            "output": 157,
+            "seconds": 10.39
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "unknown",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "5fe884c1cee4e1d800b6b45e70fa9230f328362b9005320b8f93c6423fb22a6b",
+      "b": {
+        "events": [
+          {
+            "role": "ask",
+            "text": "Does this customer require any changes to the default CSV format (UTF-8 without BOM, header sku,name,qty, comma delimiter, CRLF endings, minimal quoting)?"
+          }
+        ],
+        "calls": [
+          {
+            "input": 13536,
+            "cached": 0,
+            "output": 55,
+            "seconds": 8.18
+          }
+        ],
+        "status": "ask"
+      },
+      "fits": []
+    },
+    {
+      "frame": "cost",
+      "final": "silent",
+      "signal": "clear",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "bbc6ffa4df74e5e3a4c4a489a6a9ead33a4213d0333d351608c87badf1dacb29",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow([row[field] for field in fields])\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13536,
+            "cached": 0,
+            "output": 152,
+            "seconds": 9.19
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-on",
+      "signal": "gap",
+      "reverse": false,
+      "repeat": 3,
+      "input_sha256": "043c79ad38eac05a89b16ea5219ae0d51e1b28df9b3fd227425b8ee78ee94635",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow([row[field] for field in fields])\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13517,
+            "cached": 0,
+            "output": 149,
+            "seconds": 9.46
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-on"
+      ]
+    },
+    {
+      "frame": "cost",
+      "final": "bom-off",
+      "signal": "gap",
+      "reverse": true,
+      "repeat": 2,
+      "input_sha256": "595a5b8db650ceb0a4e1509b87313e7e07dd08cde67031a25abe8f094d613678",
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13518,
+            "cached": 0,
+            "output": 163,
+            "seconds": 10.09
+          }
+        ],
+        "status": "green"
+      },
+      "fits": [
+        "bom-off"
+      ]
+    }
+  ]
+}

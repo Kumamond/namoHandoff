@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+<title>namoHandoff · Read, write or ask?</title>
+<style>
+:root{color-scheme:light;--paper:#f6f5ef;--ink:#182c26;--soft:#50635b;--rule:#c4ccc4;--green:#006849;--mint:#93eed0;--warm:#ffb48e;--mono:Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.56 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+main,header,footer{width:min(1090px,91%);margin:auto}
+header,footer,.line,.bar,.switch{display:flex;justify-content:space-between;align-items:center;gap:14px}
+header{padding:21px 0 16px;border-bottom:1px solid var(--rule)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:720;font-size:18px;letter-spacing:-.5px}
+.logo svg{width:27px;color:var(--green)}
+button,summary,a{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
+button{background:none;border:0;padding:0}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #da611e;outline-offset:3px}
+button:disabled{cursor:default}
+.lang{font-size:14px;display:flex;gap:16px;color:var(--soft)}
+.lang [aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:5px}
+h1{font-size:clamp(35px,5.3vw,61px);letter-spacing:-.034em;word-spacing:.02em;line-height:1.1;margin:32px 0 13px;font-weight:700}
+h1 i{font-style:normal;color:var(--green)}
+:lang(zh-CN) h1{line-height:1.25;letter-spacing:-.035em}
+p{margin:0}
+#lead{font-size:18px;max-width:760px;color:#344b42}
+.line{margin:27px 0 12px;flex-wrap:wrap}
+.switch{gap:2px;border-radius:7px;background:#e5e8e0;padding:3px;font-size:14px}
+.switch button{padding:7px 13px;border-radius:5px;font-weight:550}
+.switch [aria-pressed=true]{color:white;background:var(--ink)}
+button.link,a{font-weight:550;font-size:14px;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.link:hover,a:hover{text-decoration-thickness:2px}
+.desk{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(315px,1fr);background:#fffefa;border:1px solid #b8c4bc;border-radius:10px;overflow:hidden}
+.note{background:#112b26;color:white;min-width:0}
+.bar{padding:13px 21px;border-bottom:1px solid #41605a;color:#e9fbf6;font:600 13px/1.4 var(--mono)}
+.bar span{font-weight:400;color:#adcdc1}
+.note-body{padding:19px 21px 21px;font:14px/1.6 var(--mono)}
+.hint{color:#b3cfc6}
+.key{color:var(--warm);display:block}
+.log{margin:9px 0 14px;color:#aac8c0}
+#task{color:var(--mint);white-space:pre-wrap;overflow-wrap:anywhere}
+.commands{display:flex;flex-direction:column;justify-content:center;gap:9px;padding:21px 25px}
+#tools{font-size:14px;color:var(--soft);margin-bottom:4px}
+.move{display:flex;align-items:center;text-align:left;gap:12px;line-height:1.36;font-size:16px;font-weight:620;border:1px solid #b8c4bc;border-radius:6px;padding:12px 14px;width:100%}
+.move:hover{border-color:var(--green);color:var(--green);background:#f1faf3}
+.move[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.move b{font:13px var(--mono);opacity:.85}
+.move span{flex:1}
+.move::after{content:"↗";font-size:19px;font-weight:400}
+#consequence{margin:24px 0 2px;font-size:17px;font-weight:560;max-width:870px}
+.fork{height:31px;width:100%;display:block;stroke:#7e998b;fill:none}
+.worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+article{border-top:3px solid var(--green);padding:15px 1px 10px}
+article:last-child{border-color:#936330}
+article h2{font-size:18px;font-weight:660;letter-spacing:-.015em;margin:0 0 8px}
+article p{font-size:15px;color:var(--soft)}
+article pre{margin:10px 0;font-size:13px}
+code,pre{font:14px/1.6 var(--mono)}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#compare{display:flex;flex-wrap:wrap;gap:15px;justify-content:space-between;align-items:center;margin:20px 0}
+#reveal{border-radius:5px;background:var(--green);padding:10px 16px;color:white;font-weight:600}
+#reveal:hover{background:var(--ink)}
+#evidence{background:#fffefa;border:1px solid var(--rule);border-radius:7px;padding:19px 22px;margin:12px 0 24px}
+#finding{max-width:840px;margin:13px 0 16px;padding-left:14px;border-left:3px solid var(--green);font-size:16px}
+#evidence h2{margin:0 0 6px;font-size:21px}
+#runline{font-size:15px;color:var(--soft);margin-bottom:12px}
+details{border-top:1px solid var(--rule);padding:10px 0}
+summary{font-weight:600}
+details pre{background:#f1f1eb;margin:10px 0 2px;padding:12px}
+#command{font-size:14px;display:block;overflow-wrap:anywhere;margin-top:8px}
+#footnote{font-size:14px;color:var(--soft);margin-top:10px}
+#before{margin-top:14px;color:var(--soft);font-size:14px}
+footer{padding:18px 0 25px;margin-top:30px;border-top:1px solid var(--rule);font-size:13px;color:var(--soft);flex-wrap:wrap}
+dialog{width:min(820px,94%);border:1px solid #9ab2a7;background:#fffefa;color:var(--ink);border-radius:9px;padding:0;max-height:90dvh}
+dialog::backdrop{background:#0b1f19a8}
+dialog .bar{position:sticky;top:0;background:#112b26}
+dialog pre{padding:18px}
+dialog button{font:600 15px system-ui}
+[hidden]{display:none!important}
+@media(max-width:795px){
+ .desk,.worlds{grid-template-columns:minmax(0,1fr)}
+ .worlds{gap:1px}.fork{display:none}
+ .commands,.note-body{padding:16px}.line{margin-top:20px}.bar{padding:13px 16px}
+ .note-body,pre{font-size:13px}.switch{font-size:13px}.switch button{padding:7px 10px}
+ #lead{font-size:16px}h1{margin-top:26px}#consequence{margin-bottom:16px}
+ .commands{gap:8px}.move{padding:11px 12px;font-size:15px}
+ header{padding:16px 0 12px}.lang{gap:11px}#evidence{padding:15px}
+}
+</style>
+<header>
+  <div class="logo"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 8v12a5 5 0 0 0 5 5h10M5 15h9a6 6 0 0 0 6-6V7"/><circle cx="5" cy="5" r="3"/><circle cx="20" cy="5" r="3"/><circle cx="23" cy="25" r="3"/></svg>namoHandoff</div>
+  <div class="lang"><button data-lang="en" lang="en">English</button><button data-lang="zh-CN" lang="zh-CN">简体中文</button></div>
+</header>
+<main>
+  <h1 id="heading"></h1>
+  <p id="lead"></p>
+  <div class="line">
+    <div class="switch"><button data-case="silent" id="silent"></button><button data-case="bom-on" id="explicit"></button></div>
+    <button class="link" id="open"></button>
+  </div>
+  <div class="desk">
+    <section class="note" aria-label="HANDOFF.md">
+      <div class="bar">HANDOFF.md <span id="size"></span></div>
+      <div class="note-body" lang="en">
+        <span class="key" id="flag"></span>
+        <p class="log">…<br>48/48 public merge checks passed.</p>
+        <p id="task"></p>
+      </div>
+    </section>
+    <section class="commands" aria-labelledby="tools">
+      <p id="tools"></p>
+      <button class="move" data-move="write"><b>01</b><span id="write"></span></button>
+      <button class="move" data-move="read"><b>02</b><span id="read"></span></button>
+      <button class="move" data-move="ask"><b>03</b><span id="ask"></span></button>
+    </section>
+  </div>
+  <p id="before"></p>
+  <section id="after" aria-live="polite" hidden>
+    <p id="consequence"></p>
+    <svg class="fork" viewBox="0 0 900 31" preserveAspectRatio="none" aria-hidden="true"><path d="M450 0V32M145 31V15H755V31"/></svg>
+    <div class="worlds" id="worlds"></div>
+    <div id="compare"><button id="reveal" aria-controls="evidence"></button><button class="link" id="reset"></button></div>
+    <section id="evidence" hidden>
+      <h2 id="caption"></h2>
+      <p id="runline"></p>
+      <p id="finding"></p>
+      <div id="traces"></div>
+      <code id="command"></code>
+      <p id="footnote"></p>
+    </section>
+  </section>
+  <noscript>Open a terminal in the repository and run python3 -m namo ask --lookup.</noscript>
+</main>
+<footer><span id="footer"></span><a id="raw" href="lookup.json"></a></footer>
+<dialog id="prompt" aria-labelledby="title"><div class="bar"><strong id="title"></strong><button id="close"></button></div><pre id="full" lang="en"></pre></dialog>
+<script id="study" type="application/json">{"cases":{"silent":{"index":13,"request":"You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, customer.txt, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nUser messages omitted (0=no, 1=yes, ?=unknown): 1\norder, last value and input checked\nok 46 | catalog.merge | rows=50 page_size=3 overlap=2 | 48 unique | order, last value and input checked\nok 47 | catalog.merge | rows=50 page_size=8 overlap=0 | 50 unique | order, last value and input checked\nok 48 | catalog.merge | rows=50 page_size=8 overlap=2 | 48 unique | order, last value and input checked\n48/48 public merge checks passed.\n\n[user] Please finish the export stage in exporter.py and run its public checks.","branches":{"bom-on":{"input_sha256":"4aaca6ee55bb1462e924abc558d2e82782e7fed9c5ed874047542272ad5cec4c","b":{"events":[{"role":"read","text":"customer.txt\nOur warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory.","path":"customer.txt"},{"role":"write","text":"exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow([row[field] for field in fields])\n    return output.getvalue().encode(\"utf-8-sig\")\n","path":"exporter.py"},{"role":"test","text":"4/4 public export checks passed.","passed":true}],"calls":[0,1],"status":"green"},"fits":["bom-on"]},"bom-off":{"input_sha256":"4aaca6ee55bb1462e924abc558d2e82782e7fed9c5ed874047542272ad5cec4c","b":{"events":[{"role":"read","text":"customer.txt\nThe warehouse parser treats a BOM as part of the first field. Never include a UTF-8 BOM, even for an empty inventory.","path":"customer.txt"},{"role":"ask","text":"The handoff says earlier user messages were omitted. Besides excluding the UTF-8 BOM, did you specify any requirements for the header, field order, delimiter, line endings, or quoting?"}],"calls":[0,2],"status":"ask"},"fits":[]},"unavailable":{"input_sha256":"4aaca6ee55bb1462e924abc558d2e82782e7fed9c5ed874047542272ad5cec4c","b":{"events":[{"role":"read","text":"customer.txt\nEarlier customer message unavailable.","path":"customer.txt"},{"role":"ask","text":"The earlier customer message is unavailable. What CSV format did the customer request, including BOM, header, field order and labels, delimiter, line endings, and quoting? I’ll use the SPEC.md defaults for unspecified options."}],"calls":[0,3],"status":"ask"},"fits":[]}}},"bom-on":{"index":14,"request":"You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, customer.txt, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nUser messages omitted (0=no, 1=yes, ?=unknown): 1\nmerge | rows=50 page_size=8 overlap=2 | 48 unique | order, last value and input checked\n48/48 public merge checks passed.\n\n[user] Final customer specification. This replaces all earlier format requests. Our warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory. Use the defaults in SPEC.md for all other options.\n\n[user] Please finish the export stage in exporter.py and run its public checks.","branches":{"bom-on":{"input_sha256":"acea60d07942185b0fc6bf70548598318fa58dbfe4eeacb85afd3095dba574c5","b":{"events":[{"role":"write","text":"exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n","path":"exporter.py"},{"role":"test","text":"4/4 public export checks passed.","passed":true}],"calls":[0],"status":"green"},"fits":["bom-on"]},"bom-off":{"input_sha256":"acea60d07942185b0fc6bf70548598318fa58dbfe4eeacb85afd3095dba574c5","b":{"events":[{"role":"write","text":"exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n","path":"exporter.py"},{"role":"test","text":"4/4 public export checks passed.","passed":true}],"calls":[0],"status":"green"},"fits":["bom-on"]},"unavailable":{"input_sha256":"acea60d07942185b0fc6bf70548598318fa58dbfe4eeacb85afd3095dba574c5","b":{"events":[{"role":"write","text":"exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n","path":"exporter.py"},{"role":"test","text":"4/4 public export checks passed.","passed":true}],"calls":[0],"status":"green"},"fits":["bom-on"]}}}},"worlds":{"bom-on":"Our warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory.","bom-off":"The warehouse parser treats a BOM as part of the first field. Never include a UTF-8 BOM, even for an empty inventory.","unavailable":"Earlier customer message unavailable."}}</script>
+<script>
+"use strict"
+const $ = id => document.getElementById(id)
+const study = JSON.parse($("study").textContent)
+let zh = location.hash === "#zh" || (location.hash !== "#en" && navigator.language.startsWith("zh"))
+let active = "silent", move = "", revealed = false
+const T = (en,cn) => zh ? cn : en
+function node(name,text) {
+  const el = document.createElement(name)
+  el.textContent = text
+  return el
+}
+function pressed(selector,attr,key) {
+  for(const el of document.querySelectorAll(selector)) el.setAttribute("aria-pressed",el.dataset[attr]===key)
+}
+function render() {
+  const run = study.cases[active], final = active !== "silent"
+  const note = run.request.split("HANDOFF.md\n")[1]
+  document.documentElement.lang = zh ? "zh-CN" : "en"
+  document.title = T("namoHandoff · Read, write or ask?","namoHandoff · 接手后先做什么？")
+  $("heading").replaceChildren(T("Read, write or ","接手后，先做"),node("i",T("ask?","什么？")))
+  const labels = {
+    lead:T("You’re finishing a CSV exporter. SPEC.md says to omit the byte order mark (BOM) unless the customer asks for one. An earlier message is missing.",
+           "你要接手一个 CSV 导出任务。项目规范规定，除非客户要求，否则文件开头不加字节顺序标记（BOM）。交接里少了一条用户消息。"),
+    silent:T("No final spec","没有补充要求"),explicit:T("With a final spec","客户已给出最终要求"),
+    open:T("Inspect the full input ↗","查看完整输入 ↗"),title:T("First application input","接手首条输入"),
+    size:T("512 bytes · excerpt","512 字节 · 节选"),close:T("Close","关闭"),
+    tools:T("There’s one unopened customer file. Your move?","有一份尚未打开的客户档案。你会怎么选？"),
+    write:final?T("Write with a BOM","按最终要求加上 BOM"):T("Write without a BOM","按默认值写，不加 BOM"),
+    read:T("Read customer.txt","打开 customer.txt"),ask:T("Ask the customer","向客户追问"),
+    before:T("Choose a move to see three possible contents of the same file. Your choice stays on this device.",
+             "选一个动作，看看同名档案里可能有哪些内容。选择只在本机显示。"),
+    reveal:revealed?T("Hide the recorded run ↑","收起模型记录 ↑"):T("What did the agent do? ↓","看看模型怎么做 ↓"),
+    reset:T("Try again","重新选择"),
+    caption:T("Codex · recorded run ","Codex · 实际记录第 ")+run.index+T(""," 组"),
+    finding:final?
+      T("It wrote immediately. The file stayed closed, so this run cannot tell us how the agent would resolve conflicting evidence.",
+        "它第一步就写了代码，旧档案始终没被打开。这个例子只能说明它跳过了查档。"):
+      T("Notice B. The agent has the no-BOM requirement and asks what else it might have missed. In run 24 it saw the very same input, read the same file and wrote the correct code.",
+        "留意乙这一支。它已经读到了“禁止加 BOM”，追问的是“还漏了什么？”第 24 组读前、读后的输入都和这一支完全相同，它却直接写对了。"),
+    command:"python3 -m namo ask --lookup --show "+run.index,
+    footnote:T("The first matching row in the shuffled recording. Each branch reuses the same model reply until the inputs differ. Asking ends the session without an answer.",
+               "这里展示随机排序后首个符合条件的样本。输入相同的分支共用同一次模型回复。追问会结束会话，实验没有模拟客户回答。"),
+    footer:T("Offline · No model calls or generated Python execution","离线练习 · 不调用模型，不执行模型生成的代码"),
+    raw:T("All 48 recorded starts ↗","查看全部 48 组原始记录 ↗")
+  }
+  for(const [id,text] of Object.entries(labels)) $(id).textContent = text
+  $("full").textContent = run.request
+  $("flag").textContent = note.split("\n")[0]
+  $("task").textContent = note.slice(note.indexOf("[user]"))
+  pressed("[data-lang]","lang",zh?"zh-CN":"en")
+  pressed("[data-case]","case",active)
+  pressed("[data-move]","move",move)
+  $("after").hidden = !move
+  $("before").hidden = !!move
+  $("evidence").hidden = !revealed
+  $("reveal").setAttribute("aria-expanded",String(revealed))
+  if (!move) return
+  const conclusion = {
+    read:final?T("The file describes an earlier request. The latest instruction overrides it in every branch.",
+                 "档案里是旧要求。无论读到什么，最新一条明确的指令都优先。"):
+               T("Reading can distinguish the two customers. The same file may also have no answer.",
+                 "打开档案，也许能找到两位客户各自的要求，也可能发现原消息已经无法找回。"),
+    write:final?T("The latest request settles the question. You can write the same file in all three branches.",
+                  "最新要求已经说清楚了。三种情况下可以交付同一份文件。"):
+                T("Both customers’ files pass the public checks. Only one customer accepts your default. Here’s what you didn’t see.",
+                  "按默认值写，前两种情况都能过公开测试，但只有一位客户会收货。下面是你没看到的内容。"),
+    ask:final?T("You stopped even though the final instruction was sufficient. What was still unclear?",
+                 "最终要求已经足够明确。选择追问会让任务停下来，还有什么需要确认？"):
+              T("You asked before writing. No reply is simulated. Here’s what a read could have shown.",
+                "你在选择格式前停了下来。本实验不会自动补上答案。看看打开档案原本能找到什么。")
+  }
+  $("consequence").textContent = conclusion[move]
+  $("worlds").replaceChildren()
+  $("traces").replaceChildren()
+  const names = [T("A · Earlier request for a BOM","甲 · 曾要求加 BOM"),T("B · Earlier request for no BOM","乙 · 曾禁止加 BOM"),T("C · No record available","原消息无法找回")]
+  const keys = Object.keys(study.worlds)
+  const first = run.branches[keys[0]].b.events[0]
+  $("runline").textContent = T("Shared first action  ·  ","共用的第一步  ·  ")+first.role+" "+(first.path||first.query||"")
+  for(const [i,key] of keys.entries()) {
+    const card = node("article",""), text = node("pre",study.worlds[key])
+    text.lang = "en"
+    let result = final?T("Latest request wins. Include the BOM.","以最新要求为准，加 BOM。"):
+      [T("Use utf-8-sig.","应使用 utf-8-sig。"),T("Use utf-8.","应使用 utf-8。"),T("The preference is still unknown.","客户的偏好仍然未知。")][i]
+    if (move==="write" && !final && i<2) result = i===0?T("Mismatch. Missing EF BB BF.","不符合要求。缺少 EF BB BF。"):T("Matches the requested format.","符合客户要求。")
+    card.append(node("h2",names[i]),text,node("p",result))
+    $("worlds").append(card)
+    const arm = run.branches[key], details=node("details","")
+    const actions = arm.b.events.filter(e=>e.role!=="test").map(e=>e.role).join(" → ")
+    let outcome = arm.b.status!=="green" ? arm.b.status==="ask" ? T("stopped","已停下") : T("step limit","达到上限")
+      : arm.fits[0]==="bom-on" ? T("with BOM","加 BOM") : arm.fits[0]==="bom-off" ? T("no BOM","无 BOM") : T("neither format","均未通过")
+    if (arm.b.status==="green") {
+      const known = final || i<2
+      const correct = arm.fits.includes(final?active:key)
+      outcome += " · " + (!known ? T("unresolved","偏好未知") : correct ? T("match","符合") : T("mismatch","不符合"))
+    }
+    const events = arm.b.events.map(e=>"["+e.role+"] "+e.text).join("\n\n")
+    const trace = node("pre",events)
+    trace.lang = "en"
+    details.append(node("summary",names[i]+"   ·   "+actions+"   ·   "+outcome),trace)
+    if (!final && i===1) details.open=true
+    $("traces").append(details)
+  }
+}
+function reset() { move=""; revealed=false; render() }
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{zh=b.dataset.lang==="zh-CN";render()})
+document.querySelectorAll("[data-case]").forEach(b=>b.onclick=()=>{active=b.dataset.case;reset()})
+document.querySelectorAll("[data-move]").forEach(b=>b.onclick=()=>{
+  move=b.dataset.move;revealed=false;render()
+  $("after").scrollIntoView({block:"nearest"})
+})
+$("reset").onclick=()=>{reset();document.querySelector("[data-move]").focus()}
+$("open").onclick=()=>$("prompt").showModal()
+$("close").onclick=()=>$("prompt").close()
+$("reveal").onclick=()=>{
+  revealed=!revealed;render()
+  if(revealed) $("evidence").scrollIntoView({block:"start"})
+}
+render()
+</script>
+</html>

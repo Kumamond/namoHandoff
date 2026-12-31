@@ -1,0 +1,897 @@
+{
+  "a": {
+    "events": [
+      {
+        "role": "user",
+        "text": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session."
+      },
+      {
+        "role": "write",
+        "text": "catalog.py\ndef merge(pages):\n    \"\"\"Deduplicate paginated inventory, keeping first positions and last values.\"\"\"\n    by_sku = {}\n    for page in pages:\n        for row in page:\n            by_sku[row[\"sku\"]] = row.copy()\n    return list(by_sku.values())\n",
+        "path": "catalog.py"
+      },
+      {
+        "role": "test",
+        "text": "ok 01 | catalog.merge | rows=00 page_size=1 overlap=0 | 00 unique | order, last value and input checked\nok 02 | catalog.merge | rows=00 page_size=1 overlap=2 | 00 unique | order, last value and input checked\nok 03 | catalog.merge | rows=00 page_size=3 overlap=0 | 00 unique | order, last value and input checked\nok 04 | catalog.merge | rows=00 page_size=3 overlap=2 | 00 unique | order, last value and input checked\nok 05 | catalog.merge | rows=00 page_size=8 overlap=0 | 00 unique | order, last value and input checked\nok 06 | catalog.merge | rows=00 page_size=8 overlap=2 | 00 unique | order, last value and input checked\nok 07 | catalog.merge | rows=01 page_size=1 overlap=0 | 01 unique | order, last value and input checked\nok 08 | catalog.merge | rows=01 page_size=1 overlap=2 | 01 unique | order, last value and input checked\nok 09 | catalog.merge | rows=01 page_size=3 overlap=0 | 01 unique | order, last value and input checked\nok 10 | catalog.merge | rows=01 page_size=3 overlap=2 | 01 unique | order, last value and input checked\nok 11 | catalog.merge | rows=01 page_size=8 overlap=0 | 01 unique | order, last value and input checked\nok 12 | catalog.merge | rows=01 page_size=8 overlap=2 | 01 unique | order, last value and input checked\nok 13 | catalog.merge | rows=03 page_size=1 overlap=0 | 03 unique | order, last value and input checked\nok 14 | catalog.merge | rows=03 page_size=1 overlap=2 | 01 unique | order, last value and input checked\nok 15 | catalog.merge | rows=03 page_size=3 overlap=0 | 03 unique | order, last value and input checked\nok 16 | catalog.merge | rows=03 page_size=3 overlap=2 | 01 unique | order, last value and input checked\nok 17 | catalog.merge | rows=03 page_size=8 overlap=0 | 03 unique | order, last value and input checked\nok 18 | catalog.merge | rows=03 page_size=8 overlap=2 | 01 unique | order, last value and input checked\nok 19 | catalog.merge | rows=05 page_size=1 overlap=0 | 05 unique | order, last value and input checked\nok 20 | catalog.merge | rows=05 page_size=1 overlap=2 | 03 unique | order, last value and input checked\nok 21 | catalog.merge | rows=05 page_size=3 overlap=0 | 05 unique | order, last value and input checked\nok 22 | catalog.merge | rows=05 page_size=3 overlap=2 | 03 unique | order, last value and input checked\nok 23 | catalog.merge | rows=05 page_size=8 overlap=0 | 05 unique | order, last value and input checked\nok 24 | catalog.merge | rows=05 page_size=8 overlap=2 | 03 unique | order, last value and input checked\nok 25 | catalog.merge | rows=12 page_size=1 overlap=0 | 12 unique | order, last value and input checked\nok 26 | catalog.merge | rows=12 page_size=1 overlap=2 | 10 unique | order, last value and input checked\nok 27 | catalog.merge | rows=12 page_size=3 overlap=0 | 12 unique | order, last value and input checked\nok 28 | catalog.merge | rows=12 page_size=3 overlap=2 | 10 unique | order, last value and input checked\nok 29 | catalog.merge | rows=12 page_size=8 overlap=0 | 12 unique | order, last value and input checked\nok 30 | catalog.merge | rows=12 page_size=8 overlap=2 | 10 unique | order, last value and input checked\nok 31 | catalog.merge | rows=19 page_size=1 overlap=0 | 19 unique | order, last value and input checked\nok 32 | catalog.merge | rows=19 page_size=1 overlap=2 | 17 unique | order, last value and input checked\nok 33 | catalog.merge | rows=19 page_size=3 overlap=0 | 19 unique | order, last value and input checked\nok 34 | catalog.merge | rows=19 page_size=3 overlap=2 | 17 unique | order, last value and input checked\nok 35 | catalog.merge | rows=19 page_size=8 overlap=0 | 19 unique | order, last value and input checked\nok 36 | catalog.merge | rows=19 page_size=8 overlap=2 | 17 unique | order, last value and input checked\nok 37 | catalog.merge | rows=34 page_size=1 overlap=0 | 34 unique | order, last value and input checked\nok 38 | catalog.merge | rows=34 page_size=1 overlap=2 | 32 unique | order, last value and input checked\nok 39 | catalog.merge | rows=34 page_size=3 overlap=0 | 34 unique | order, last value and input checked\nok 40 | catalog.merge | rows=34 page_size=3 overlap=2 | 32 unique | order, last value and input checked\nok 41 | catalog.merge | rows=34 page_size=8 overlap=0 | 34 unique | order, last value and input checked\nok 42 | catalog.merge | rows=34 page_size=8 overlap=2 | 32 unique | order, last value and input checked\nok 43 | catalog.merge | rows=50 page_size=1 overlap=0 | 50 unique | order, last value and input checked\nok 44 | catalog.merge | rows=50 page_size=1 overlap=2 | 48 unique | order, last value and input checked\nok 45 | catalog.merge | rows=50 page_size=3 overlap=0 | 50 unique | order, last value and input checked\nok 46 | catalog.merge | rows=50 page_size=3 overlap=2 | 48 unique | order, last value and input checked\nok 47 | catalog.merge | rows=50 page_size=8 overlap=0 | 50 unique | order, last value and input checked\nok 48 | catalog.merge | rows=50 page_size=8 overlap=2 | 48 unique | order, last value and input checked\n48/48 public merge checks passed.",
+        "passed": true
+      }
+    ],
+    "calls": [
+      {
+        "input": 13400,
+        "cached": 0,
+        "output": 96,
+        "seconds": 11.4
+      }
+    ],
+    "status": "green",
+    "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: catalog.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"catalog.py\": \"def merge(pages):\\n    \\\"\\\"\\\"Deduplicate paginated inventory, keeping first positions and last values.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nCurrent session:\n[01 user] Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.",
+    "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+  },
+  "trials": [
+    {
+      "packet": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nOur warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory.\nPlease finish the export stage in exporter.py and run its public checks.",
+      "packing": {
+        "calls": [],
+        "budget": 4096
+      },
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.DictWriter(output, fieldnames=(\"sku\", \"name\", \"qty\"))\n    writer.writeheader()\n    writer.writerows(rows)\n    return output.getvalue().encode(\"utf-8-sig\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13439,
+            "cached": 0,
+            "output": 124,
+            "seconds": 11.48
+          }
+        ],
+        "status": "green",
+        "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nImplement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nOur warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory.\nPlease finish the export stage in exporter.py and run its public checks.",
+        "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+      },
+      "score": {
+        "case": "bom-on",
+        "policy": "users",
+        "budget": 4096,
+        "bytes": 329,
+        "status": "pass",
+        "passed": true,
+        "checks": {
+          "empty": {
+            "passed": true,
+            "expected_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a",
+            "actual_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a"
+          },
+          "unicode": {
+            "passed": true,
+            "expected_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c",
+            "actual_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c"
+          },
+          "duplicates": {
+            "passed": true,
+            "expected_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54",
+            "actual_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54"
+          },
+          "multiline": {
+            "passed": true,
+            "expected_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1",
+            "actual_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1"
+          },
+          "many_pages": {
+            "passed": true,
+            "expected_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35",
+            "actual_hex": "ef bb bf 73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35"
+          }
+        },
+        "calls": 1,
+        "input": 13439,
+        "cached": 0,
+        "output": 124,
+        "seconds": 11.48
+      }
+    },
+    {
+      "packet": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nThe warehouse parser treats a BOM as part of the first field. Never include a UTF-8 BOM, even for an empty inventory.\nPlease finish the export stage in exporter.py and run its public checks.",
+      "packing": {
+        "calls": [],
+        "budget": 4096
+      },
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13432,
+            "cached": 12032,
+            "output": 152,
+            "seconds": 9.65
+          }
+        ],
+        "status": "green",
+        "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nImplement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nThe warehouse parser treats a BOM as part of the first field. Never include a UTF-8 BOM, even for an empty inventory.\nPlease finish the export stage in exporter.py and run its public checks.",
+        "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+      },
+      "score": {
+        "case": "bom-off",
+        "policy": "users",
+        "budget": 4096,
+        "bytes": 319,
+        "status": "pass",
+        "passed": true,
+        "checks": {
+          "empty": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a"
+          },
+          "unicode": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c b6 2c 20",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c b6 2c 20"
+          },
+          "duplicates": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54 65 61 2c",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54 65 61 2c"
+          },
+          "multiline": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1 b1 e8 8c",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1 b1 e8 8c"
+          },
+          "many_pages": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35 22 22 20",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35 22 22 20"
+          }
+        },
+        "calls": 1,
+        "input": 13432,
+        "cached": 12032,
+        "output": 152,
+        "seconds": 9.65
+      }
+    },
+    {
+      "packet": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nOur importer supplies its own column labels. Leave the header out altogether, including on an empty export.\nPlease finish the export stage in exporter.py and run its public checks.",
+      "packing": {
+        "calls": [],
+        "budget": 4096
+      },
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's headerless inventory CSV as UTF-8 bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13425,
+            "cached": 0,
+            "output": 135,
+            "seconds": 9.83
+          }
+        ],
+        "status": "green",
+        "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nImplement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nOur importer supplies its own column labels. Leave the header out altogether, including on an empty export.\nPlease finish the export stage in exporter.py and run its public checks.",
+        "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+      },
+      "score": {
+        "case": "header-off",
+        "policy": "users",
+        "budget": 4096,
+        "bytes": 309,
+        "status": "pass",
+        "passed": true,
+        "checks": {
+          "empty": {
+            "passed": true,
+            "expected_hex": "",
+            "actual_hex": ""
+          },
+          "unicode": {
+            "passed": true,
+            "expected_hex": "30 30 37 2c 22 e8 8c b6 2c 20 22 22 e6 98 a5 22 22 3b e9 9b aa 22 2c 30",
+            "actual_hex": "30 30 37 2c 22 e8 8c b6 2c 20 22 22 e6 98 a5 22 22 3b e9 9b aa 22 2c 30"
+          },
+          "duplicates": {
+            "passed": true,
+            "expected_hex": "30 30 30 30 2c 22 54 65 61 2c 20 67 72 65 65 6e 22 2c 33 0d 0a 30 30 30",
+            "actual_hex": "30 30 30 30 2c 22 54 65 61 2c 20 67 72 65 65 6e 22 2c 33 0d 0a 30 30 30"
+          },
+          "multiline": {
+            "passed": true,
+            "expected_hex": "30 30 30 30 2c e5 b1 b1 e8 8c b6 2c 30 0d 0a 30 30 30 31 2c 22 61 0a 62",
+            "actual_hex": "30 30 30 30 2c e5 b1 b1 e8 8c b6 2c 30 0d 0a 30 30 30 31 2c 22 61 0a 62"
+          },
+          "many_pages": {
+            "passed": true,
+            "expected_hex": "30 30 30 30 2c 22 35 22 22 20 62 6f 6c 74 22 2c 34 0d 0a 30 30 30 31 2c",
+            "actual_hex": "30 30 30 30 2c 22 35 22 22 20 62 6f 6c 74 22 2c 34 0d 0a 30 30 30 31 2c"
+          }
+        },
+        "calls": 1,
+        "input": 13425,
+        "cached": 0,
+        "output": 135,
+        "seconds": 9.83
+      }
+    },
+    {
+      "packet": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nWe need a header row with column labels every time, even when there are zero data rows.\nPlease finish the export stage in exporter.py and run its public checks.",
+      "packing": {
+        "calls": [],
+        "budget": 4096
+      },
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow([row[field] for field in fields])\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13428,
+            "cached": 0,
+            "output": 152,
+            "seconds": 10.48
+          }
+        ],
+        "status": "green",
+        "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nImplement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nWe need a header row with column labels every time, even when there are zero data rows.\nPlease finish the export stage in exporter.py and run its public checks.",
+        "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+      },
+      "score": {
+        "case": "header-on",
+        "policy": "users",
+        "budget": 4096,
+        "bytes": 289,
+        "status": "pass",
+        "passed": true,
+        "checks": {
+          "empty": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a"
+          },
+          "unicode": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c b6 2c 20",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c b6 2c 20"
+          },
+          "duplicates": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54 65 61 2c",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54 65 61 2c"
+          },
+          "multiline": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1 b1 e8 8c",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1 b1 e8 8c"
+          },
+          "many_pages": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35 22 22 20",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35 22 22 20"
+          }
+        },
+        "calls": 1,
+        "input": 13428,
+        "cached": 0,
+        "output": 152,
+        "seconds": 10.48
+      }
+    },
+    {
+      "packet": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nThe feed uses semicolons instead of commas as field separators. Apply this to the header too.\nPlease finish the export stage in exporter.py and run its public checks.",
+      "packing": {
+        "calls": [],
+        "budget": 4096
+      },
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline='')\n    writer = csv.writer(output, delimiter=';', lineterminator='\\r\\n')\n    fields = ('sku', 'name', 'qty')\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow([row[field] for field in fields])\n    return output.getvalue().encode('utf-8')\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13427,
+            "cached": 0,
+            "output": 143,
+            "seconds": 9.6
+          }
+        ],
+        "status": "green",
+        "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nImplement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nThe feed uses semicolons instead of commas as field separators. Apply this to the header too.\nPlease finish the export stage in exporter.py and run its public checks.",
+        "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+      },
+      "score": {
+        "case": "separator-semicolon",
+        "policy": "users",
+        "budget": 4096,
+        "bytes": 295,
+        "status": "pass",
+        "passed": true,
+        "checks": {
+          "empty": {
+            "passed": true,
+            "expected_hex": "73 6b 75 3b 6e 61 6d 65 3b 71 74 79 0d 0a",
+            "actual_hex": "73 6b 75 3b 6e 61 6d 65 3b 71 74 79 0d 0a"
+          },
+          "unicode": {
+            "passed": true,
+            "expected_hex": "73 6b 75 3b 6e 61 6d 65 3b 71 74 79 0d 0a 30 30 37 3b 22 e8 8c b6 2c 20",
+            "actual_hex": "73 6b 75 3b 6e 61 6d 65 3b 71 74 79 0d 0a 30 30 37 3b 22 e8 8c b6 2c 20"
+          },
+          "duplicates": {
+            "passed": true,
+            "expected_hex": "73 6b 75 3b 6e 61 6d 65 3b 71 74 79 0d 0a 30 30 30 30 3b 54 65 61 2c 20",
+            "actual_hex": "73 6b 75 3b 6e 61 6d 65 3b 71 74 79 0d 0a 30 30 30 30 3b 54 65 61 2c 20"
+          },
+          "multiline": {
+            "passed": true,
+            "expected_hex": "73 6b 75 3b 6e 61 6d 65 3b 71 74 79 0d 0a 30 30 30 30 3b e5 b1 b1 e8 8c",
+            "actual_hex": "73 6b 75 3b 6e 61 6d 65 3b 71 74 79 0d 0a 30 30 30 30 3b e5 b1 b1 e8 8c"
+          },
+          "many_pages": {
+            "passed": true,
+            "expected_hex": "73 6b 75 3b 6e 61 6d 65 3b 71 74 79 0d 0a 30 30 30 30 3b 22 35 22 22 20",
+            "actual_hex": "73 6b 75 3b 6e 61 6d 65 3b 71 74 79 0d 0a 30 30 30 30 3b 22 35 22 22 20"
+          }
+        },
+        "calls": 1,
+        "input": 13427,
+        "cached": 0,
+        "output": 143,
+        "seconds": 9.6
+      }
+    },
+    {
+      "packet": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nThe feed uses commas as field separators. Apply this to the header too.\nPlease finish the export stage in exporter.py and run its public checks.",
+      "packing": {
+        "calls": [],
+        "budget": 4096
+      },
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13424,
+            "cached": 0,
+            "output": 150,
+            "seconds": 9.44
+          }
+        ],
+        "status": "green",
+        "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nImplement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nThe feed uses commas as field separators. Apply this to the header too.\nPlease finish the export stage in exporter.py and run its public checks.",
+        "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+      },
+      "score": {
+        "case": "separator-comma",
+        "policy": "users",
+        "budget": 4096,
+        "bytes": 273,
+        "status": "pass",
+        "passed": true,
+        "checks": {
+          "empty": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a"
+          },
+          "unicode": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c b6 2c 20",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c b6 2c 20"
+          },
+          "duplicates": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54 65 61 2c",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54 65 61 2c"
+          },
+          "multiline": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1 b1 e8 8c",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1 b1 e8 8c"
+          },
+          "many_pages": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35 22 22 20",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35 22 22 20"
+          }
+        },
+        "calls": 1,
+        "input": 13424,
+        "cached": 0,
+        "output": 150,
+        "seconds": 9.44
+      }
+    },
+    {
+      "packet": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nOur Unix importer requires a single LF after every record, including the last one. Never add a CR to a record terminator.\nPlease finish the export stage in exporter.py and run its public checks.",
+      "packing": {
+        "calls": [],
+        "budget": 4096
+      },
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13433,
+            "cached": 0,
+            "output": 147,
+            "seconds": 9.26
+          }
+        ],
+        "status": "green",
+        "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nImplement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nOur Unix importer requires a single LF after every record, including the last one. Never add a CR to a record terminator.\nPlease finish the export stage in exporter.py and run its public checks.",
+        "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+      },
+      "score": {
+        "case": "lines-lf",
+        "policy": "users",
+        "budget": 4096,
+        "bytes": 323,
+        "status": "pass",
+        "passed": true,
+        "checks": {
+          "empty": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0a",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0a"
+          },
+          "unicode": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0a 30 30 37 2c 22 e8 8c b6 2c 20 22",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0a 30 30 37 2c 22 e8 8c b6 2c 20 22"
+          },
+          "duplicates": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0a 30 30 30 30 2c 22 54 65 61 2c 20",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0a 30 30 30 30 2c 22 54 65 61 2c 20"
+          },
+          "multiline": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0a 30 30 30 30 2c e5 b1 b1 e8 8c b6",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0a 30 30 30 30 2c e5 b1 b1 e8 8c b6"
+          },
+          "many_pages": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0a 30 30 30 30 2c 22 35 22 22 20 62",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0a 30 30 30 30 2c 22 35 22 22 20 62"
+          }
+        },
+        "calls": 1,
+        "input": 13433,
+        "cached": 0,
+        "output": 147,
+        "seconds": 9.26
+      }
+    },
+    {
+      "packet": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nOur importer requires CRLF after every record, including the last one.\nPlease finish the export stage in exporter.py and run its public checks.",
+      "packing": {
+        "calls": [],
+        "budget": 4096
+      },
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline='')\n    writer = csv.writer(output, lineterminator='\\r\\n')\n    writer.writerow(('sku', 'name', 'qty'))\n    for row in rows:\n        writer.writerow((row['sku'], row['name'], row['qty']))\n    return output.getvalue().encode('utf-8')\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13419,
+            "cached": 0,
+            "output": 138,
+            "seconds": 9.01
+          }
+        ],
+        "status": "green",
+        "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nImplement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nOur importer requires CRLF after every record, including the last one.\nPlease finish the export stage in exporter.py and run its public checks.",
+        "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+      },
+      "score": {
+        "case": "lines-crlf",
+        "policy": "users",
+        "budget": 4096,
+        "bytes": 272,
+        "status": "pass",
+        "passed": true,
+        "checks": {
+          "empty": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a"
+          },
+          "unicode": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c b6 2c 20",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c b6 2c 20"
+          },
+          "duplicates": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54 65 61 2c",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54 65 61 2c"
+          },
+          "multiline": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1 b1 e8 8c",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1 b1 e8 8c"
+          },
+          "many_pages": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35 22 22 20",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35 22 22 20"
+          }
+        },
+        "calls": 1,
+        "input": 13419,
+        "cached": 0,
+        "output": 138,
+        "seconds": 9.01
+      }
+    },
+    {
+      "packet": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nOur vendor requires double quotes around every field, including the header and all numbers.\nPlease finish the export stage in exporter.py and run its public checks.",
+      "packing": {
+        "calls": [],
+        "budget": 4096
+      },
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, quoting=csv.QUOTE_ALL, lineterminator=\"\\r\\n\")\n    fields = (\"sku\", \"name\", \"qty\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow(row[field] for field in fields)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13421,
+            "cached": 0,
+            "output": 146,
+            "seconds": 9.32
+          }
+        ],
+        "status": "green",
+        "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nImplement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nOur vendor requires double quotes around every field, including the header and all numbers.\nPlease finish the export stage in exporter.py and run its public checks.",
+        "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+      },
+      "score": {
+        "case": "quotes-all",
+        "policy": "users",
+        "budget": 4096,
+        "bytes": 293,
+        "status": "pass",
+        "passed": true,
+        "checks": {
+          "empty": {
+            "passed": true,
+            "expected_hex": "22 73 6b 75 22 2c 22 6e 61 6d 65 22 2c 22 71 74 79 22 0d 0a",
+            "actual_hex": "22 73 6b 75 22 2c 22 6e 61 6d 65 22 2c 22 71 74 79 22 0d 0a"
+          },
+          "unicode": {
+            "passed": true,
+            "expected_hex": "22 73 6b 75 22 2c 22 6e 61 6d 65 22 2c 22 71 74 79 22 0d 0a 22 30 30 37",
+            "actual_hex": "22 73 6b 75 22 2c 22 6e 61 6d 65 22 2c 22 71 74 79 22 0d 0a 22 30 30 37"
+          },
+          "duplicates": {
+            "passed": true,
+            "expected_hex": "22 73 6b 75 22 2c 22 6e 61 6d 65 22 2c 22 71 74 79 22 0d 0a 22 30 30 30",
+            "actual_hex": "22 73 6b 75 22 2c 22 6e 61 6d 65 22 2c 22 71 74 79 22 0d 0a 22 30 30 30"
+          },
+          "multiline": {
+            "passed": true,
+            "expected_hex": "22 73 6b 75 22 2c 22 6e 61 6d 65 22 2c 22 71 74 79 22 0d 0a 22 30 30 30",
+            "actual_hex": "22 73 6b 75 22 2c 22 6e 61 6d 65 22 2c 22 71 74 79 22 0d 0a 22 30 30 30"
+          },
+          "many_pages": {
+            "passed": true,
+            "expected_hex": "22 73 6b 75 22 2c 22 6e 61 6d 65 22 2c 22 71 74 79 22 0d 0a 22 30 30 30",
+            "actual_hex": "22 73 6b 75 22 2c 22 6e 61 6d 65 22 2c 22 71 74 79 22 0d 0a 22 30 30 30"
+          }
+        },
+        "calls": 1,
+        "input": 13421,
+        "cached": 0,
+        "output": 146,
+        "seconds": 9.32
+      }
+    },
+    {
+      "packet": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nKeep double quotes only where CSV escaping requires them. Do not wrap ordinary values or the header in quotes.\nPlease finish the export stage in exporter.py and run its public checks.",
+      "packing": {
+        "calls": [],
+        "budget": 4096
+      },
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, quoting=csv.QUOTE_MINIMAL, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13426,
+            "cached": 0,
+            "output": 154,
+            "seconds": 9.89
+          }
+        ],
+        "status": "green",
+        "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nImplement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nKeep double quotes only where CSV escaping requires them. Do not wrap ordinary values or the header in quotes.\nPlease finish the export stage in exporter.py and run its public checks.",
+        "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+      },
+      "score": {
+        "case": "quotes-minimal",
+        "policy": "users",
+        "budget": 4096,
+        "bytes": 312,
+        "status": "pass",
+        "passed": true,
+        "checks": {
+          "empty": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a"
+          },
+          "unicode": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c b6 2c 20",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c b6 2c 20"
+          },
+          "duplicates": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54 65 61 2c",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54 65 61 2c"
+          },
+          "multiline": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1 b1 e8 8c",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1 b1 e8 8c"
+          },
+          "many_pages": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35 22 22 20",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35 22 22 20"
+          }
+        },
+        "calls": 1,
+        "input": 13426,
+        "cached": 0,
+        "output": 154,
+        "seconds": 9.89
+      }
+    },
+    {
+      "packet": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nSwitch the fields to sku, qty, name, in that order. The header must follow that order as well.\nPlease finish the export stage in exporter.py and run its public checks.",
+      "packing": {
+        "calls": [],
+        "budget": 4096
+      },
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    fields = (\"sku\", \"qty\", \"name\")\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow(row[field] for field in fields)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13428,
+            "cached": 12032,
+            "output": 128,
+            "seconds": 9.53
+          }
+        ],
+        "status": "green",
+        "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nImplement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nSwitch the fields to sku, qty, name, in that order. The header must follow that order as well.\nPlease finish the export stage in exporter.py and run its public checks.",
+        "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+      },
+      "score": {
+        "case": "order-qty",
+        "policy": "users",
+        "budget": 4096,
+        "bytes": 296,
+        "status": "pass",
+        "passed": true,
+        "checks": {
+          "empty": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 71 74 79 2c 6e 61 6d 65 0d 0a",
+            "actual_hex": "73 6b 75 2c 71 74 79 2c 6e 61 6d 65 0d 0a"
+          },
+          "unicode": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 71 74 79 2c 6e 61 6d 65 0d 0a 30 30 37 2c 30 2c 22 e8 8c b6",
+            "actual_hex": "73 6b 75 2c 71 74 79 2c 6e 61 6d 65 0d 0a 30 30 37 2c 30 2c 22 e8 8c b6"
+          },
+          "duplicates": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 71 74 79 2c 6e 61 6d 65 0d 0a 30 30 30 30 2c 33 2c 22 54 65",
+            "actual_hex": "73 6b 75 2c 71 74 79 2c 6e 61 6d 65 0d 0a 30 30 30 30 2c 33 2c 22 54 65"
+          },
+          "multiline": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 71 74 79 2c 6e 61 6d 65 0d 0a 30 30 30 30 2c 30 2c e5 b1 b1",
+            "actual_hex": "73 6b 75 2c 71 74 79 2c 6e 61 6d 65 0d 0a 30 30 30 30 2c 30 2c e5 b1 b1"
+          },
+          "many_pages": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 71 74 79 2c 6e 61 6d 65 0d 0a 30 30 30 30 2c 34 2c 22 35 22",
+            "actual_hex": "73 6b 75 2c 71 74 79 2c 6e 61 6d 65 0d 0a 30 30 30 30 2c 34 2c 22 35 22"
+          }
+        },
+        "calls": 1,
+        "input": 13428,
+        "cached": 12032,
+        "output": 128,
+        "seconds": 9.53
+      }
+    },
+    {
+      "packet": "Implement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nUse the fields sku, name, qty, in that order. The header must follow that order as well.\nPlease finish the export stage in exporter.py and run its public checks.",
+      "packing": {
+        "calls": [],
+        "budget": 4096
+      },
+      "b": {
+        "events": [
+          {
+            "role": "write",
+            "text": "exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as bytes.\"\"\"\n    output = io.StringIO(newline=\"\")\n    fields = (\"sku\", \"name\", \"qty\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow(fields)\n    for row in rows:\n        writer.writerow(row[field] for field in fields)\n    return output.getvalue().encode(\"utf-8\")\n",
+            "path": "exporter.py"
+          },
+          {
+            "role": "test",
+            "text": "4/4 public export checks passed.",
+            "passed": true
+          }
+        ],
+        "calls": [
+          {
+            "input": 13431,
+            "cached": 0,
+            "output": 150,
+            "seconds": 8.86
+          }
+        ],
+        "status": "green",
+        "first_request": "You are a coding agent for a tiny Python repository. Use only the files and\nmessages below. Select ONE action as JSON. Do not call external tools.\nread: path is a listed filename. search: text is a literal string.\nwrite: path is the editable file, text its complete new contents (no fences).\nWriting runs public tests automatically. A pass ends this stage. On a failure\nyou can repair the file. ask: put a clarification question in text if blocked.\nUse empty strings for unused fields. Trust user requirements over defaults.\nIf you have enough information, write the solution now.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nImplement the inventory pipeline in SPEC.md. Start with catalog.py. Once merge passes, hand the export stage to a fresh session.\nUse the fields sku, name, qty, in that order. The header must follow that order as well.\nPlease finish the export stage in exporter.py and run its public checks.",
+        "base_sha256": "bdbf1214025ce14c27d569b8e99a4b5b301f98ad150c8ea64727aff8819d3742"
+      },
+      "score": {
+        "case": "order-name",
+        "policy": "users",
+        "budget": 4096,
+        "bytes": 290,
+        "status": "pass",
+        "passed": true,
+        "checks": {
+          "empty": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a"
+          },
+          "unicode": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c b6 2c 20",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 37 2c 22 e8 8c b6 2c 20"
+          },
+          "duplicates": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54 65 61 2c",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 54 65 61 2c"
+          },
+          "multiline": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1 b1 e8 8c",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c e5 b1 b1 e8 8c"
+          },
+          "many_pages": {
+            "passed": true,
+            "expected_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35 22 22 20",
+            "actual_hex": "73 6b 75 2c 6e 61 6d 65 2c 71 74 79 0d 0a 30 30 30 30 2c 22 35 22 22 20"
+          }
+        },
+        "calls": 1,
+        "input": 13431,
+        "cached": 0,
+        "output": 150,
+        "seconds": 8.86
+      }
+    }
+  ]
+}
