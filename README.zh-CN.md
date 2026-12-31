@@ -11,7 +11,7 @@
 
 客户用旧版 Excel 打开库存表，要求文件开头带上 UTF-8 字节序标记（`EF BB BF`）。这句话在对话里写得清清楚楚。接着，测试程序打印了 5,025 字节的通过日志。
 
-[Agent 循环](namo/agent.py)写了 59 行 Python，[四种交接策略](namo/handoff.py)加起来 57 行。想知道那三个字节是怎么丢的，可以先看这两个文件。
+[Agent 循环](namo/agent.py)只用了 59 行 Python。想知道那三个字节是怎么丢的，可以先看[四种交接策略](namo/handoff.py)。
 
 ## 先跑一次
 
@@ -38,20 +38,33 @@ Agent A 合并完分页库存后，我们从同一份代码启动了两次 B。�
 
 ![从用户提出要求到逐字节验收的实际运行回放](demo/namoHandoff.gif)
 
-想逐步查看两次接手的完整输入和输出，下载仓库后用浏览器打开 [demo/index.html](demo/index.html)。
+下载仓库后，用浏览器打开 [demo/index.html](demo/index.html)，可以逐步看两次接手的完整输入和输出。切换到「相差 1 字节」还能看到下面这组实验。
 
 ## 少给它一个字节
 
-不调用模型也能看到交接策略的局限。把预算从 242 字节调到 241 字节试试。
+沿用开头那份 Agent A 的代码和对话，只改交接预算，分别让两个全新的 Codex 进程接手。每种预算实跑一次。
+
+| 预算 | 交接文件实际大小 | Excel 要求 | 公开测试 | 客户验收 |
+| ---: | ---: | --- | ---: | ---: |
+| [241 字节](demo/budget-241.json) | 198 字节 | 丢失 | 4/4 | 0/5 |
+| [242 字节](demo/budget-242.json) | 242 字节 | 保留 | 4/4 | 5/5 |
+
+预算只差一个字节，交接文件为什么差了 44 字节？[`pack()`](namo/handoff.py) 优先保留最新的用户消息，上一条得能完整放下才会加入。于是“请继续导出”留下来了，具体怎么导出却丢了。可以[离线复核这两次接手](docs/experiment.md#one-byte-less)，也可以直接看两份交接记录。
 
 ```sh
-python3 -m namo pack demo/events.json --budget 242
-python3 -m namo pack demo/events.json --budget 241
+python3 -m namo pack demo/events.json --budget 241 --explain
+python3 -m namo pack demo/events.json --budget 242 --explain
 ```
 
-242 字节时，Excel 那条要求还在。少给一个字节，整条要求就没了。
+注意看 `[02]` 这条消息。你也可以[试试自己的日志](docs/experiment.md#use-the-packer-on-your-own-events)。说明会输出到标准错误，直接把标准输出重定向到文件就能拿到干净的交接记录。
 
-原因在 [pack()](namo/handoff.py#L13) 里。它优先保留最新的用户消息，上一条要能完整放下才会加入。于是“请继续导出”留了下来，具体要怎么导出却丢了。
+再换成[成对实验](docs/experiment.md#2-the-paired-regression-run)里的 12 条要求，统计有多少原话完整地出现在交接文件中。这一步完全离线，不调用模型。
+
+```sh
+python3 -m namo sweep --budget 241 242
+```
+
+241 字节时，结构化交接生成了 **12 份各不相同的记录**，却只有 11 份包含完整的客户要求。漏掉的正是开头那位 Excel 客户。242 字节时，12 份全部保留原话。截取末尾日志在这两档预算下都是 0/12。[查看统计代码](namo/sweep.py)
 
 想改代码，可以从这里开始。能不能把关键要求装进 128 字节？记得拿[要求相反的两个客户](namo/grading.py#L9-L10)都试一遍。给所有文件都加 BOM，只能做对一半。
 
@@ -99,7 +112,12 @@ python3 -m namo replay --all
 ```sh
 python3 -m unittest discover -v
 python3 -m namo replay --all --verify   # 离线重跑保存的代码
-python3 -m namo bench --out runs/new   # 重新调用模型，原实验共调用 61 次
+```
+
+下面的命令会重新调用模型，消耗 Codex 额度。原实验共调用 61 次。请使用空目录。如果中途断了，在同一条命令末尾加上 `--reuse` 即可继续。
+
+```sh
+python3 -m namo bench --out runs/new
 ```
 
 实时运行、离线验收和部分测试会执行 Python 代码，请先检查代码。运行器使用 macOS 的 `sandbox-exec` 或 Linux 的 `bwrap`，本次实测平台为 macOS。请在一次性环境中处理不可信代码。[执行说明](docs/experiment.md#execution) · [MIT](LICENSE)

@@ -11,7 +11,7 @@ Here's the bug that makes this fun. Two agents wrote a CSV exporter. Both passed
 
 The customer needed a UTF-8 byte order mark (`EF BB BF`) for an old copy of Excel. That request was right there in the conversation, just above 5,025 bytes of passing test output.
 
-The [agent loop](namo/agent.py) is 59 lines of Python. All four [handoff strategies](namo/handoff.py) fit in another 57.
+The [agent loop](namo/agent.py) is 59 lines of Python. If you're here for the memory experiment, start with [the four ways to pack a handoff](namo/handoff.py).
 
 ## quick start
 
@@ -38,20 +38,35 @@ Look at the [first CSV](demo/tail.csv) and the [second CSV](demo/structured.csv)
 
 ![Replay of the two handoffs, from the customer request to the first bytes of each CSV](demo/namoHandoff.gif)
 
-For a step-by-step viewer in Chinese, open [demo/index.html](demo/index.html) in your browser after cloning.
+Open [demo/index.html](demo/index.html) locally for a step-by-step viewer in Chinese. The second tab shows the one-byte experiment below.
 
 ## try breaking it
 
-Here's a smaller experiment. Change the budget by **one byte**.
+Give the same agent **one byte less**. We kept A's work from the opening example, packed two new notes and ran a fresh Codex process once per budget.
+
+| Budget | Note size | Excel request | Public tests | Customer checks |
+| ---: | ---: | --- | ---: | ---: |
+| [241 B](demo/budget-241.json) | 198 B | missing | 4/4 | 0/5 |
+| [242 B](demo/budget-242.json) | 242 B | present | 4/4 | 5/5 |
+
+Why does one extra byte of budget change the note size by 44 bytes? [`pack()`](namo/handoff.py) keeps the newest user message first. The previous one has to fit in full. At 241 bytes we keep “Please finish the export” and lose the part that tells us how. [Replay both attempts](docs/experiment.md#one-byte-less) or inspect the notes locally.
 
 ```sh
-python3 -m namo pack demo/events.json --budget 242
-python3 -m namo pack demo/events.json --budget 241
+python3 -m namo pack demo/events.json --budget 241 --explain
+python3 -m namo pack demo/events.json --budget 242 --explain
 ```
 
-At 242 bytes the note still contains the Excel request. At 241 it disappears. Why? [pack()](namo/handoff.py#L13) gives the newest user message first dibs. The older message has to fit in full. So we keep “Please finish the export” and drop the part that tells us how.
+Look for `[02]`. You can also [pack your own event log](docs/experiment.md#use-the-packer-on-your-own-events). The explanation goes to stderr so you can pipe the note straight into a file.
 
-That's a good place to start hacking. Can you keep the format requirement in 128 bytes? Try it on [both customers](namo/grading.py#L9-L10). Always adding a BOM will get you exactly halfway.
+Now try all twelve requests in the [paired exercise](docs/experiment.md#2-the-paired-regression-run). This part counts exact text matches. It never calls a model.
+
+```sh
+python3 -m namo sweep --budget 241 242
+```
+
+At 241 bytes the structured packer produces **12 different notes for 12 customers**. Only 11 contain the full request. The one missing? Our Excel customer. At 242 all twelve requests survive. The tail keeps none at either budget. [Read the sweep](namo/sweep.py)
+
+Want to hack on it? Can you fit the requirement in 128 bytes? Try it on [both customers](namo/grading.py#L9-L10). Always adding a BOM will get you exactly halfway.
 
 ## run it live
 
@@ -97,7 +112,12 @@ A plain model summary worked just as well here. Copying user messages saved one 
 ```sh
 python3 -m unittest discover -v
 python3 -m namo replay --all --verify   # rerun the saved programs offline
-python3 -m namo bench --out runs/new   # fresh model calls, 61 in the recorded run
+```
+
+For a fresh benchmark, use an empty directory. This spends Codex quota (61 calls in the recorded run). To continue an interrupted run, repeat the command with `--reuse`.
+
+```sh
+python3 -m namo bench --out runs/new
 ```
 
 Review code before executing it. Live runs, verification and some tests execute Python under macOS `sandbox-exec` or Linux `bwrap`. We tested on macOS. Use a disposable environment for untrusted code. [Execution details](docs/experiment.md#execution) · [MIT](LICENSE)
