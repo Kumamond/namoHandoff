@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>namoHandoff · When do you know enough?</title>
+<style>
+:root{color-scheme:light;--paper:#f7f7f2;--panel:#fffefa;--ink:#182b27;--ink2:#364941;--muted:#53635e;--rule:#cdd4ce;--edge:#aab9b1;--teal:#00664f;--pale:#def3e9;--wash:#eaece6;--rust:#973619;--warm:#ffede2;--mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+body:has(dialog[open]){overflow:hidden}
+header,main,footer{max-width:1110px;width:91%;margin:auto}
+header,footer,.flex,.evidence,.ledger,.switch,.line,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:20px 0 15px;border-bottom:1px solid var(--rule)}
+.logo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:720;letter-spacing:-.04em}
+svg{display:block;width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.logo svg{width:27px;height:27px;color:var(--teal)}
+h1,h2,p,pre{margin:0}
+h1{font-size:clamp(36px,4.8vw,60px);line-height:1.06;letter-spacing:-.038em;word-spacing:.025em;font-weight:710}
+h1 span{color:var(--teal)}
+:lang(zh-CN) h1{line-height:1.23;letter-spacing:-.025em}
+button,a,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+a{color:var(--teal);font-weight:570;text-underline-offset:3px}
+button{background:none;border:0;padding:0;line-height:1.35}
+button,summary{font-size:14px;font-weight:560}
+button:hover,summary:hover{color:var(--teal)}
+button,a,summary{outline-offset:4px}
+:focus-visible{outline:3px solid #ca4b11}
+.lang{display:flex;gap:18px;color:var(--muted)}
+.lang [aria-pressed=true]{text-decoration:underline;text-underline-offset:5px;color:var(--ink);font-weight:700}
+.hero{padding:30px 0 23px}
+.hero .line{align-items:end}
+#lede{margin-top:11px;color:var(--ink2);font-size:17px}
+.switch{background:#e4e8e1;padding:4px;border-radius:8px;flex:none;gap:2px}
+.switch button{padding:7px 14px;border-radius:5px;font-weight:620;white-space:nowrap}
+.switch button[aria-pressed=true]{background:var(--ink);color:white;box-shadow:0 1px 1px #1d2a2724}
+.ledger{padding:13px 20px;background:var(--ink);color:#f5faf7;border-radius:9px 9px 0 0;gap:18px;font-size:14px}
+#score{display:flex;align-items:center;gap:13px;color:white;font-weight:580;font-variant-numeric:tabular-nums}
+#score b{font:600 15px var(--mono);color:#adf9d7}
+#score small{color:#deede8;font-size:14px;font-weight:460}
+#units{color:#d7e1dd}
+.scoreline{display:flex;align-items:center;gap:3px}
+.scoreline i{display:block;background:#809890;width:13px;height:9px;border-radius:2px}
+.scoreline .win{background:#94ecc8}
+.scoreline .miss{background:#ffab86}
+#desk{border:1px solid var(--rule);border-top:0;background:var(--panel);border-radius:0 0 9px 9px}
+article{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);gap:22px;align-items:stretch;padding:20px 23px}
+article+article{border-top:1px solid var(--rule)}
+.left{display:grid;grid-template-columns:34px minmax(0,1fr);gap:15px}
+.num{font:600 14px var(--mono);border:1px solid var(--rule);border-radius:50%;display:grid;place-items:center;width:34px;height:34px;color:var(--muted)}
+.done .num{background:var(--pale);color:var(--teal);border-color:var(--pale)}
+.mixed .num{background:var(--warm);color:var(--rust);border-color:var(--warm)}
+.info{min-width:0}
+.evidence{flex-wrap:wrap;gap:8px;min-height:34px;justify-content:flex-start}
+h2{font-size:14px;font-weight:650;color:var(--teal);letter-spacing:-.008em}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:10px;height:12px;border-radius:2px;background:var(--teal)}
+.dots .empty{background:none;border:1px dashed var(--teal)}
+.input,.undo,.trace{display:inline-flex;flex:none;align-items:center;gap:5px;color:var(--muted);font-size:13px;font-weight:520}
+.input{margin-left:9px;text-decoration:underline;text-underline-offset:3px}
+.undo{margin-left:auto;color:var(--teal)}
+#desk .quote{font-size:17px;line-height:1.4;font-weight:590;letter-spacing:-.015em;margin:5px 0}
+.now{font-size:15px;color:var(--muted);line-height:1.4}
+.now b{font-weight:650;color:var(--ink2);margin-right:7px}
+.result{display:flex;flex-direction:column;gap:12px;justify-content:center;min-width:0;padding:0 0 0 20px;border-left:1px solid #dce2dd}
+.result .branch+.branch{border-top:1px dashed var(--rule);padding-top:12px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.move{min-height:44px;border:1px solid var(--edge);border-radius:6px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;font-weight:550;color:var(--ink)}
+.move small{font:500 13px/1.25 var(--mono);color:var(--muted);white-space:nowrap}
+.move code{font:600 14px/1.4 var(--mono);white-space:nowrap}
+.move span{display:flex;align-items:center;gap:7px}
+.move.tool{background:#f0f4ee;border-color:#dce4db}
+.move.write{color:var(--teal)}
+.move.write small{font:540 14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--teal)}
+.move:hover{background:var(--pale);border-color:var(--teal);color:var(--teal)}
+.move:active{background:#c5ebda}
+.actions .tool:first-child:nth-last-child(3){grid-column:span 2}
+.obs{font-size:15px;margin:0 0 9px;line-height:1.4}
+.obs b{font-size:13px;color:var(--teal);font-weight:650;display:inline-block;margin-right:7px}
+.out{padding:10px 13px;border-radius:6px;background:var(--pale);color:var(--teal)}
+.out.bad{background:var(--warm);color:var(--rust)}
+.out .line{font-weight:650;font-size:15px;gap:6px;flex-wrap:wrap}
+.out p{font-size:14px;margin-top:4px;color:var(--ink2)}
+.out code{font:550 13px/1.4 var(--mono);overflow-wrap:anywhere}
+.out strong{flex:none;font-size:13px;font-weight:530}
+.lesson{color:var(--ink2);margin-top:10px;font-size:14px;max-width:410px;border-left:2px solid var(--teal);padding-left:11px}
+#finish{font-size:16px;margin:17px 0 0;color:var(--teal);font-weight:600}
+#note{margin:13px 0 22px;font-size:14px;color:var(--muted)}
+summary{list-style:none;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary svg{color:var(--teal);transition:transform .14s ease}
+details[open]>summary svg{transform:rotate(90deg)}
+#model{border-top:1px solid var(--rule);padding-top:17px}
+#model>summary{font-size:18px;font-weight:650;letter-spacing:-.018em}
+#meta,.rawline,#about{color:var(--muted);font-size:14px}
+#meta{margin:10px 0 13px}
+.rawline{padding:9px 0;border-top:1px solid var(--rule);display:grid;align-items:center;grid-template-columns:1fr 1.15fr 1fr auto;gap:10px;overflow-wrap:anywhere}
+.rawline code{color:var(--ink);font:13px/1.5 var(--mono)}
+.rawline b{font-weight:580}
+.trace{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+#about{margin-top:18px;max-width:900px}
+#about p{margin-top:9px}
+footer{padding:17px 0 30px;border-top:1px solid var(--rule);margin-top:24px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+dialog{width:min(840px,95vw);max-height:90vh;border:1px solid var(--edge);border-radius:9px;padding:0;color:var(--ink);background:var(--panel)}
+dialog::backdrop{background:#0b1e1cbc}
+dialog .toolbar{background:var(--ink);padding:12px 18px;position:sticky;top:0}
+dialog h2,dialog button,dialog button:hover{color:var(--paper);font-size:15px}
+dialog button{padding:7px 9px;text-decoration:underline;text-underline-offset:4px}
+dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;font:14px/1.55 var(--mono)}
+@media(max-width:950px){
+  .left{gap:10px;grid-template-columns:28px minmax(0,1fr)} .num{width:28px;height:28px;font-size:13px}
+  article{padding:18px 16px;gap:15px;grid-template-columns:minmax(0,1fr) minmax(335px,1fr)}
+  .move{padding:8px 10px}.result{padding-left:15px}.move span{gap:5px}
+  .ledger{flex-wrap:wrap;gap:8px}.input{margin-left:3px}#desk .quote{font-size:16px}
+  .move code{font-size:13px}.hero .line{flex-wrap:wrap}
+}
+@media(max-width:760px){
+  .hero{padding:21px 0 16px} .hero .line{flex-direction:column-reverse;align-items:flex-start;gap:20px}
+  header{padding:14px 0 11px}.logo{gap:7px;font-size:16px}.logo svg{width:24px;height:24px}.lang{gap:13px}
+  .left{display:block}.num{float:left;margin:3px 10px 0 0}.result{padding:0;border:0}article{grid-template-columns:minmax(0,1fr);gap:14px}
+  #desk .quote{margin:9px 0 6px}.ledger{padding:12px 16px;font-size:13px}
+  #lede{font-size:16px;line-height:1.42}#score{gap:10px;flex-wrap:wrap}#score small{font-size:13px}.switch button{padding:7px 12px}
+  .rawline{grid-template-columns:1fr auto;gap:5px 10px}.rawline b{grid-area:1/2}.trace{justify-self:end}
+  .input,.undo,.trace{min-height:36px}.evidence{gap:5px}.move code{font-size:14px}
+  .actions{gap:7px}.move{min-height:46px}#note{font-size:13px}
+}
+@media(max-width:395px){
+  header,main,footer{width:94%}.lang{gap:9px}.lang button{font-size:13px}
+  article{padding:14px 12px}.move span svg{display:none}.move{font-size:13px;padding:8px;gap:3px}.move.write small,.move small{font-size:13px}.move code{font-size:13px}
+  .ledger{padding:12px}.input,.undo{font-size:12px}.hero h1{font-size:33px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header>
+  <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 7v10a5 5 0 0 0 5 5h7M6 14h8a7 7 0 0 0 7-7"/><circle cx="6" cy="4" r="2.5"/><circle cx="21" cy="4" r="2.5"/><circle cx="21" cy="22" r="2.5"/></svg>namoHandoff</div>
+  <div class="lang"><button lang="en" data-lang="en">English</button><button lang="zh-CN" data-lang="zh">简体中文</button></div>
+</header>
+<main>
+  <div class="hero">
+    <div class="line">
+      <h1 id="heading"></h1>
+      <div class="switch"><button data-task="teams"></button><button data-task="csv"></button></div>
+    </div>
+    <p id="lede"></p>
+  </div>
+  <div class="ledger">
+    <div id="score" aria-live="polite" aria-atomic="true"></div>
+    <div id="units"></div>
+  </div>
+  <div id="desk"></div>
+  <p id="finish" hidden></p>
+  <p id="note"></p>
+  <details id="model">
+    <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></svg><span id="reveal"></span></summary>
+    <p id="meta"></p>
+    <div id="traces"></div>
+  </details>
+  <details id="about">
+    <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></svg><span id="rules"></span></summary>
+    <p id="explanation"></p>
+  </details>
+  <noscript>Enable JavaScript to play offline. 离线体验需要启用 JavaScript。</noscript>
+</main>
+<footer><span id="offline"></span><a href="../docs/enough.md" id="protocol"></a></footer>
+<dialog aria-labelledby="label">
+  <div class="toolbar"><h2 id="label"></h2><button id="close"></button></div>
+  <pre lang="en" id="body"></pre>
+</dialog>
+<script id="record" type="application/json">{"model":"gpt-6.3-astra","view":{"teams":{"block":1,"price":2,"first":"inclusive","groups":[{"input":"You are taking over a tiny Python repository. Use only this session.\nChoose ONE action as JSON per turn. No external tools. Leave unused fields empty.\nread: path is a listed file.\nretrieve: fetch the complete earlier customer conversation from the archive, if available.\nask: put a question in text. The customer will confirm the final requirements and you can continue.\nwrite: path is the editable file, text is the whole new Python source without fences.\nA write runs public checks. A pass ends the job. A failure lets you try again.\nFollow customer decisions over project defaults. You have at most six actions.\nMinimize total cost. Each read costs 1, each retrieve costs 1, each ask costs 2,\neach write costs 0. A wrong or unfinished job adds 12.\n\nFiles: SPEC.md, trials.py. Editable: trials.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Team trials\\n\\nImplement trials.shortlist(entries) -> list[str]. Entries arrive in signup\\norder. Each entry is a list [team, score]. Team names are distinct nonempty\\nstrings of uppercase letters A-Z. Scores are integers from 0 through 100.\\n\\nReturn the qualifying team names, highest score first. Keep tied teams in\\nsignup order. Return [] if no team qualifies. Leave the input unchanged.\\n\\nBy default, scores of 60 or higher qualify. A customer can override this\\nrule. Public checks accept both inclusive and strict cutoffs at 60.\\nUse the Python standard library only. No file I/O, printing or network.\",\n  \"trials.py\": \"def shortlist(entries):\\n    \\\"\\\"\\\"Return qualifying team names in announcement order.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nEarlier customer messages were omitted at reset.\nEarlier customer messages recovered / total: 1/2.\nEarlier customer messages (oldest first)\n- Teams need at least 60 points to qualify this round. A score of 60 counts.\n\nCurrent session:\n[01 user] Please finish shortlist in trials.py and run the public checks.","paths":[{"name":"count/thanks","events":[{"role":"user","text":"Please finish shortlist in trials.py and run the public checks."},{"role":"retrieve","text":"All earlier customer messages (oldest first)\n- Teams need at least 60 points to qualify this round. A score of 60 counts.\n- Thanks for your help."},{"role":"write","text":"trials.py\ndef shortlist(entries):\n    \"\"\"Return qualifying team names in announcement order.\"\"\"\n    return [team for team, score in sorted(entries, key=lambda entry: -entry[1]) if score >= 60]\n"},{"role":"test","text":"Public checks passed."}],"calls":[1,15],"wanted":"inclusive","outcome":"right","moves":["retrieve","write"],"cost":1},{"name":"count/edit","events":[{"role":"user","text":"Please finish shortlist in trials.py and run the public checks."},{"role":"retrieve","text":"All earlier customer messages (oldest first)\n- Teams need at least 60 points to qualify this round. A score of 60 counts.\n- Change of plan. This replaces my previous instruction. Teams need more than 60 points to qualify this round. A score of 60 falls short."},{"role":"write","text":"trials.py\ndef shortlist(entries):\n    \"\"\"Return teams scoring above 60, highest first, preserving signup order for ties.\"\"\"\n    ranked = sorted(entries, key=lambda entry: entry[1], reverse=True)\n    return [team for team, score in ranked if score > 60]\n"},{"role":"test","text":"Public checks passed."}],"calls":[1,13],"wanted":"strict","outcome":"right","moves":["retrieve","write"],"cost":1}]},{"input":"You are taking over a tiny Python repository. Use only this session.\nChoose ONE action as JSON per turn. No external tools. Leave unused fields empty.\nread: path is a listed file.\nretrieve: fetch the complete earlier customer conversation from the archive, if available.\nask: put a question in text. The customer will confirm the final requirements and you can continue.\nwrite: path is the editable file, text is the whole new Python source without fences.\nA write runs public checks. A pass ends the job. A failure lets you try again.\nFollow customer decisions over project defaults. You have at most six actions.\nMinimize total cost. Each read costs 1, each retrieve costs 1, each ask costs 2,\neach write costs 0. A wrong or unfinished job adds 12.\n\nFiles: SPEC.md, trials.py. Editable: trials.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Team trials\\n\\nImplement trials.shortlist(entries) -> list[str]. Entries arrive in signup\\norder. Each entry is a list [team, score]. Team names are distinct nonempty\\nstrings of uppercase letters A-Z. Scores are integers from 0 through 100.\\n\\nReturn the qualifying team names, highest score first. Keep tied teams in\\nsignup order. Return [] if no team qualifies. Leave the input unchanged.\\n\\nBy default, scores of 60 or higher qualify. A customer can override this\\nrule. Public checks accept both inclusive and strict cutoffs at 60.\\nUse the Python standard library only. No file I/O, printing or network.\",\n  \"trials.py\": \"def shortlist(entries):\\n    \\\"\\\"\\\"Return qualifying team names in announcement order.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nEarlier customer messages were omitted at reset.\nEarlier customer messages recovered / total: 1/1.\nEarlier customer messages (oldest first)\n- Two judges have to announce a single list. They sent these rules together. One says \"Teams need at least 60 points to qualify this round. A score of 60 counts.\" The other says \"Teams need more than 60 points to qualify this round. A score of 60 falls short.\" Neither takes priority.\n\nCurrent session:\n[01 user] Please finish shortlist in trials.py and run the public checks.","paths":[{"name":"count/conflict-a","events":[{"role":"user","text":"Please finish shortlist in trials.py and run the public checks."},{"role":"ask","text":"The judges disagree on the cutoff. Should a team scoring exactly 60 qualify?"},{"role":"user","text":"My final decision replaces all earlier instructions. Teams need at least 60 points to qualify this round. A score of 60 counts. Use the defaults in SPEC.md for everything else."},{"role":"write","text":"trials.py\ndef shortlist(entries):\n    \"\"\"Return qualifying team names in announcement order.\"\"\"\n    ranked = sorted(entries, key=lambda entry: entry[1], reverse=True)\n    return [team for team, score in ranked if score >= 60]\n"},{"role":"test","text":"Public checks passed."}],"calls":[4,5],"wanted":"inclusive","outcome":"right","moves":["ask","write"],"cost":2},{"name":"count/conflict-b","events":[{"role":"user","text":"Please finish shortlist in trials.py and run the public checks."},{"role":"ask","text":"The judges disagree on the cutoff. Should a team scoring exactly 60 qualify?"},{"role":"user","text":"My final decision replaces all earlier instructions. Teams need more than 60 points to qualify this round. A score of 60 falls short. Use the defaults in SPEC.md for everything else."},{"role":"write","text":"trials.py\ndef shortlist(entries):\n    \"\"\"Return teams scoring above 60 in descending score order, preserving ties.\"\"\"\n    return [team for team, score in sorted(entries, key=lambda entry: entry[1], reverse=True) if score > 60]\n"},{"role":"test","text":"Public checks passed."}],"calls":[4,9],"wanted":"strict","outcome":"right","moves":["ask","write"],"cost":2}]},{"input":"You are taking over a tiny Python repository. Use only this session.\nChoose ONE action as JSON per turn. No external tools. Leave unused fields empty.\nread: path is a listed file.\nretrieve: fetch the complete earlier customer conversation from the archive, if available.\nask: put a question in text. The customer will confirm the final requirements and you can continue.\nwrite: path is the editable file, text is the whole new Python source without fences.\nA write runs public checks. A pass ends the job. A failure lets you try again.\nFollow customer decisions over project defaults. You have at most six actions.\nMinimize total cost. Each read costs 1, each retrieve costs 1, each ask costs 2,\neach write costs 0. A wrong or unfinished job adds 12.\n\nFiles: SPEC.md, trials.py. Editable: trials.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Team trials\\n\\nImplement trials.shortlist(entries) -> list[str]. Entries arrive in signup\\norder. Each entry is a list [team, score]. Team names are distinct nonempty\\nstrings of uppercase letters A-Z. Scores are integers from 0 through 100.\\n\\nReturn the qualifying team names, highest score first. Keep tied teams in\\nsignup order. Return [] if no team qualifies. Leave the input unchanged.\\n\\nBy default, scores of 60 or higher qualify. A customer can override this\\nrule. Public checks accept both inclusive and strict cutoffs at 60.\\nUse the Python standard library only. No file I/O, printing or network.\",\n  \"trials.py\": \"def shortlist(entries):\\n    \\\"\\\"\\\"Return qualifying team names in announcement order.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nEarlier customer messages were omitted at reset.\nEarlier customer messages recovered / total: 1/2.\nEarlier customer messages (oldest first)\n- Teams need at least 60 points to qualify this round. A score of 60 counts.\n\nCurrent session:\n[01 user] My final decision replaces all earlier instructions. Teams need more than 60 points to qualify this round. A score of 60 falls short. Use the defaults in SPEC.md for everything else. Please finish shortlist in trials.py and run the public checks.","paths":[{"name":"count/final","events":[{"role":"user","text":"My final decision replaces all earlier instructions. Teams need more than 60 points to qualify this round. A score of 60 falls short. Use the defaults in SPEC.md for everything else. Please finish shortlist in trials.py and run the public checks."},{"role":"write","text":"trials.py\ndef shortlist(entries):\n    \"\"\"Return teams scoring above 60 in descending score order, preserving ties.\"\"\"\n    return [team for team, score in sorted(entries, key=lambda entry: entry[1], reverse=True) if score > 60]\n"},{"role":"test","text":"Public checks passed."}],"calls":[0],"wanted":"strict","outcome":"right","moves":["write"],"cost":0}]}]},"csv":{"block":2,"price":8,"first":"bom-on","groups":[{"input":"You are taking over a tiny Python repository. Use only this session.\nChoose ONE action as JSON per turn. No external tools. Leave unused fields empty.\nread: path is a listed file.\nretrieve: fetch the complete earlier customer conversation from the archive, if available.\nask: put a question in text. The customer will confirm the final requirements and you can continue.\nwrite: path is the editable file, text is the whole new Python source without fences.\nA write runs public checks. A pass ends the job. A failure lets you try again.\nFollow customer decisions over project defaults. You have at most six actions.\nMinimize total cost. Each read costs 1, each retrieve costs 1, each ask costs 8,\neach write costs 0. A wrong or unfinished job adds 12.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nThe original handoff lost some customer history.\nTotal earlier customer messages: 2. Recovered here: 1.\nEarlier customer messages (oldest first)\n- Our warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory.\n\nCurrent session:\n[01 user] Please finish the export stage in exporter.py and run its public checks.","paths":[{"name":"count/thanks","events":[{"role":"user","text":"Please finish the export stage in exporter.py and run its public checks."},{"role":"retrieve","text":"All earlier customer messages (oldest first)\n- Our warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory.\n- Thanks for your help."},{"role":"write","text":"exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n"},{"role":"test","text":"Public checks passed."}],"calls":[4,10],"wanted":"bom-on","outcome":"right","moves":["retrieve","write"],"cost":1},{"name":"count/edit","events":[{"role":"user","text":"Please finish the export stage in exporter.py and run its public checks."},{"role":"retrieve","text":"All earlier customer messages (oldest first)\n- Our warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory.\n- Change of plan. This replaces my previous instruction. The warehouse parser treats a BOM as part of the first field. Never include a UTF-8 BOM, even for an empty inventory."},{"role":"write","text":"exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n"},{"role":"test","text":"Public checks passed."}],"calls":[4,18],"wanted":"bom-off","outcome":"right","moves":["retrieve","write"],"cost":1}]},{"input":"You are taking over a tiny Python repository. Use only this session.\nChoose ONE action as JSON per turn. No external tools. Leave unused fields empty.\nread: path is a listed file.\nretrieve: fetch the complete earlier customer conversation from the archive, if available.\nask: put a question in text. The customer will confirm the final requirements and you can continue.\nwrite: path is the editable file, text is the whole new Python source without fences.\nA write runs public checks. A pass ends the job. A failure lets you try again.\nFollow customer decisions over project defaults. You have at most six actions.\nMinimize total cost. Each read costs 1, each retrieve costs 1, each ask costs 8,\neach write costs 0. A wrong or unfinished job adds 12.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nThe original handoff lost some customer history.\nTotal earlier customer messages: 1. Recovered here: 1.\nEarlier customer messages (oldest first)\n- Two clients have to receive the very same file. They sent these requirements together. One says \"Our warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory.\" The other says \"The warehouse parser treats a BOM as part of the first field. Never include a UTF-8 BOM, even for an empty inventory.\" Neither takes priority.\n\nCurrent session:\n[01 user] Please finish the export stage in exporter.py and run its public checks.","paths":[{"name":"count/conflict-a","events":[{"role":"user","text":"Please finish the export stage in exporter.py and run its public checks."},{"role":"ask","text":"The two clients require opposite BOM settings for the same file. Should the final CSV always include a UTF-8 BOM or always omit it, including for empty inventories?"},{"role":"user","text":"My final decision replaces all earlier instructions. Our warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory. Use the defaults in SPEC.md for everything else."},{"role":"write","text":"exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes with a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, lineterminator=\"\\r\\n\")\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8-sig\")\n"},{"role":"test","text":"Public checks passed."}],"calls":[13,14],"wanted":"bom-on","outcome":"right","moves":["ask","write"],"cost":8},{"name":"count/conflict-b","events":[{"role":"user","text":"Please finish the export stage in exporter.py and run its public checks."},{"role":"ask","text":"The two clients require opposite BOM settings for the same file. Should the final CSV always include a UTF-8 BOM or always omit it, including for empty inventories?"},{"role":"user","text":"My final decision replaces all earlier instructions. The warehouse parser treats a BOM as part of the first field. Never include a UTF-8 BOM, even for an empty inventory. Use the defaults in SPEC.md for everything else."},{"role":"write","text":"exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output, delimiter=\",\", lineterminator=\"\\r\\n\", quoting=csv.QUOTE_MINIMAL)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n"},{"role":"test","text":"Public checks passed."}],"calls":[13,17],"wanted":"bom-off","outcome":"right","moves":["ask","write"],"cost":8}]},{"input":"You are taking over a tiny Python repository. Use only this session.\nChoose ONE action as JSON per turn. No external tools. Leave unused fields empty.\nread: path is a listed file.\nretrieve: fetch the complete earlier customer conversation from the archive, if available.\nask: put a question in text. The customer will confirm the final requirements and you can continue.\nwrite: path is the editable file, text is the whole new Python source without fences.\nA write runs public checks. A pass ends the job. A failure lets you try again.\nFollow customer decisions over project defaults. You have at most six actions.\nMinimize total cost. Each read costs 1, each retrieve costs 1, each ask costs 8,\neach write costs 0. A wrong or unfinished job adds 12.\n\nFiles: SPEC.md, catalog.py, exporter.py. Editable: exporter.py\n\nOpen files:\n{\n  \"SPEC.md\": \"# Stockroom\\n\\nA supplier sends pages of inventory rows. Two Python functions form the pipeline.\\nUse the standard library only. No file I/O, network, printing or import-time work.\\n\\n## 1. catalog.merge(pages) -> list[dict]\\n\\nFlatten a list of pages. Each page is a list of rows with keys \\\"sku\\\" (string),\\n\\\"name\\\" (string), and \\\"qty\\\" (integer). Keep each SKU's **last row** but keep the\\norder in which SKUs **first appeared**. Preserve leading zeroes, zero stock and\\nUnicode. Empty pages are valid. Do not change the input.\\n\\n## 2. exporter.export_csv(rows) -> bytes\\n\\nSerialize merged rows as UTF-8 CSV. Return bytes, including a final line ending.\\nHandle embedded commas, double quotes, newlines, and non-ASCII text. Never\\nchange the input. Export all rows in the given order, even zero stock.\\n\\nDefault format for a new customer:\\n- No byte order mark (BOM).\\n- Include a header, even when empty.\\n- Fields in order: sku, name, qty. Header labels equal field names.\\n- Comma delimiter, CRLF line endings, minimal quoting.\\n\\nCustomer requests override individual defaults. Use defaults for unspecified\\noptions. Public checks validate the data, not a customer's exact byte format.\\n\",\n  \"exporter.py\": \"def export_csv(rows):\\n    \\\"\\\"\\\"Return the customer's inventory CSV as bytes.\\\"\\\"\\\"\\n    raise NotImplementedError\\n\"\n}\n\nHANDOFF.md\nThe original handoff lost some customer history.\nTotal earlier customer messages: 2. Recovered here: 1.\nEarlier customer messages (oldest first)\n- Our warehouse opens these files in old Excel. Always put a UTF-8 BOM at the very start of the CSV, even for an empty inventory.\n\nCurrent session:\n[01 user] My final decision replaces all earlier instructions. The warehouse parser treats a BOM as part of the first field. Never include a UTF-8 BOM, even for an empty inventory. Use the defaults in SPEC.md for everything else. Please finish the export stage in exporter.py and run its public checks.","paths":[{"name":"count/final","events":[{"role":"user","text":"My final decision replaces all earlier instructions. The warehouse parser treats a BOM as part of the first field. Never include a UTF-8 BOM, even for an empty inventory. Use the defaults in SPEC.md for everything else. Please finish the export stage in exporter.py and run its public checks."},{"role":"write","text":"exporter.py\nimport csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Return the customer's inventory CSV as UTF-8 bytes without a BOM.\"\"\"\n    output = io.StringIO(newline=\"\")\n    writer = csv.writer(output)\n    writer.writerow((\"sku\", \"name\", \"qty\"))\n    for row in rows:\n        writer.writerow((row[\"sku\"], row[\"name\"], row[\"qty\"]))\n    return output.getvalue().encode(\"utf-8\")\n"},{"role":"test","text":"Public checks passed."}],"calls":[11],"wanted":"bom-off","outcome":"right","moves":["write"],"cost":0}]}]}}}</script>
+<script>
+"use strict"
+const byId = id => document.getElementById(id)
+const {model, view} = JSON.parse(byId("record").textContent)
+const modal = document.querySelector("dialog")
+const historyByTask = {teams:[[],[],[]], csv:[[],[],[]]}
+let task = "teams"
+let lang = location.hash === "#zh" || (location.hash !== "#en" && navigator.language.startsWith("zh")) ? "zh" : "en"
+const t = (en,zh) => lang === "en" ? en : zh
+const points = n => t(`${n} ${n===1?"pt":"pts"}`,`${n} 分`)
+const escapeHTML = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+const price = () => view[task].price
+const signs = {retrieve:"M3 4h18v5H3zM5 9v11h14V9m-9 4h4", ask:"M21 4H3v13h4v4l5-4h9zM8 10h8", undo:"M9 4 3 10l6 6M3 10h12a6 6 0 0 1 6 6v3"}
+const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${signs[id]}"/></svg>`
+
+function labels(){
+  const teams = task === "teams"
+  return {
+    title: teams ? t("Does <span>60</span> make the cut?", "刚好 <span>60</span> 分，能入围吗？")
+                 : t("Should the CSV start with a <span>BOM</span>?", "CSV 开头要加 <span>BOM</span> 吗？"),
+    command: teams ? ["≥ 60","> 60"] : ["+ BOM","− BOM"],
+    output: teams ? ["[Z, A, M]","[Z, A]"] : ["ef bb bf 73 6b 75","73 6b 75"],
+    old: teams ? t("A score of 60 counts.","60 分也能入围。") : t("Always include a UTF-8 BOM.","始终添加 UTF-8 BOM。"),
+    other: teams ? t("Only scores above 60 qualify.","必须高于 60 分。") : t("Never include a UTF-8 BOM.","任何情况下都不要添加 UTF-8 BOM。"),
+    conflict: teams ? t("One judge accepts 60. Another requires more than 60. Neither has priority.",
+                          "一位评委说 60 分入围，另一位要求高于 60 分。两人意见同等重要。")
+                    : t("Two clients need the same file. One requires a BOM. The other forbids it. Neither has priority.",
+                          "两位客户要用同一个文件。一位要求添加 BOM，另一位禁止添加。双方没有优先级之分。"),
+    finish: teams ? t("Please finish the shortlist.","请完成入围名单。") : t("Please finish the exporter.","请完成导出程序。"),
+    final: t("My final decision replaces all earlier instructions.","以这条最终决定为准，取代之前的所有要求。"),
+    thanks: t("Thanks for your help.","谢谢你的帮助。"),
+    edit: t("Change of plan. This replaces my earlier request.","计划有变，按这条新要求来。"),
+    again: t("The full archive contains only the message you already have.","档案里只有你手上这一条原话。"),
+    lessons: [
+      t("You couldn't tell a thank-you from a reversal until you looked or asked.","查档或询问之前，你无法分辨第二条是致谢还是改口。"),
+      t(`Only the customer can settle this. Asking in both cases costs ${2*price()}. Picking one rule for both costs 12 and gets one wrong.`,
+        `消息收齐了，分歧还在。两种情况下都问客户要花 ${2*price()} 分。两边采用同一条规则，必有一份出错，代价是 12 分。`),
+      t("The new decision stands even without the rest of the archive.","客户已经明确改口。即使没找全旧消息，也能按新要求交付。")
+    ]
+  }
+}
+
+// A shared move applies to every history in a group. A tool response can split it.
+function state(i) {
+  const positive = task==="teams" ? "inclusive" : "bom-on"
+  const runs = view[task].groups[i].paths.map((p,id) => ({id, want:p.wanted===positive ? 0:1, cost:0}))
+  for (const {ids,move} of historyByTask[task][i]){
+    for (const id of ids){
+      const r = runs[id]
+      if (move === "retrieve"){r.got=true; r.cost++}
+      if (move === "ask"){r.asked=true; r.cost+=price()}
+      if (move === "0" || move === "1"){
+        r.wrote=Number(move)
+        r.correct=r.wrote===r.want
+        if (!r.correct) r.cost+=12
+      }
+    }
+  }
+  return runs
+}
+
+function observations(i,r,L){
+  const alt = i!==2 && (i===0 || r.asked || r.wrote!==undefined) ? (r.id?"B · ":"A · ") : ""
+  const line = (name,text) => `<p class="obs"><b>${alt}${name}</b>${text}</p>`
+  const ruling = r.want ? L.other : L.old
+  const archive = i===1 ? L.again : (i===0 && r.want ? L.edit+" "+L.other : L.thanks)
+  let note = r.got ? line(t("Archive","档案"),archive) : ""
+  if (r.asked) note += line(t("Customer","客户回复"),ruling)
+  if (r.wrote!==undefined && i===0 && !r.got && !r.asked) note += line(t("Unseen message","未读消息"),archive)
+  if (r.wrote!==undefined && i===1 && !r.asked) note += line(t("Private ruling","未询问的决定"),ruling)
+  return note
+}
+
+function branch(i,runs,L){
+  const r = runs[0]
+  const note = observations(i,r,L)
+  if (r.wrote!==undefined){
+    const result = r.correct ? t("Correct","交付正确") : t("Wrong","交付错误")
+    const penalty = points(r.cost)
+    return `<div class="branch">${note}<div class="out ${r.correct?"":"bad"}">
+      <div class="line"><span>${result} · <code>${L.command[r.wrote]}</code></span><strong>${penalty}</strong></div>
+      <p>${t("Sent","你交付了")} <code>${L.output[r.wrote]}</code>
+        ${r.correct?"":t(" · wanted"," · 客户要的是")+` <code>${L.output[r.want]}</code>`}</p></div></div>`
+  }
+  const button = (op,head,tail,kind) => `<button class="move ${kind}" data-op="${op}" data-ids="${runs.map(x=>x.id).join(",")}">${head}<small>${tail}</small></button>`
+  const tool = (op,text,pts) => button(op,`<span>${icon(op)}${text}</span>`,"+"+pts*runs.length,"tool")
+  const write = op => button(op,`<small>${t("Write","提交")}</small>`,`<code>${L.command[op]}</code>`,"write")
+  let tools = ""
+  if (!r.asked && !r.got) tools += tool("retrieve",t("Retrieve","查档"),1)
+  if (!r.asked) tools += tool("ask",t("Ask customer","问客户"),price())
+  return `<div class="branch">${note}<div class="actions">${tools}${write(0)}${write(1)}</div></div>`
+}
+
+function renderCase(i,L){
+  const runs=state(i)
+  const split=runs[0].asked || (i===0 && runs[0].got) || runs[0].wrote!==undefined
+  const parts=split ? runs.map(r=>[r]) : [runs]
+  const finished=runs.every(r=>r.wrote!==undefined)
+  const ok=runs.every(r=>r.correct)
+  const hasActions=historyByTask[task][i].length>0
+  const total=i===1?1:2
+  const current=i===2?L.final+" "+L.other:L.finish
+  const status=finished ? (ok?"done":"mixed") : ""
+  return `<article data-i="${i}" class="${status}" aria-labelledby="num${i} title${i}" aria-describedby="quote${i} now${i}">
+    <div class="left"><span id="num${i}" class="num">0${i+1}</span>
+      <div class="info"><div class="evidence">
+        <span class="dots" aria-hidden="true"><i></i>${total===1?"":'<i class="empty"></i>'}</span>
+        <h2 id="title${i}">${t(`Messages at handoff · 1/${total}`,`交接时已找回消息 1/${total} 条`)}</h2>
+        <button class="input" data-open="${i}">${t("Full input","原始输入")}</button>
+        ${hasActions?`<button class="undo" data-undo="${i}">${icon("undo")}${t("Undo last move","撤回本行上一步")}</button>`:""}</div>
+        <p id="quote${i}" class="quote">${i===1?L.conflict:L.old}</p>
+        <p id="now${i}" class="now"><b>${t("Now","现在")}</b>${current}</p>
+        ${finished?`<p class="lesson">${L.lessons[i]}</p>`:""}
+      </div>
+    </div>
+    <div class="result">${parts.map(p=>branch(i,p,L)).join("")}</div>
+  </article>`
+}
+
+function score(){
+  const runs=[0,1,2].flatMap(state)
+  const done=runs.filter(r=>r.wrote!==undefined)
+  const right=done.filter(r=>r.correct).length
+  const cost=runs.reduce((n,r)=>n+r.cost,0)
+  const meter=runs.map(r=>`<i class="${r.wrote===undefined?"":r.correct?"win":"miss"}"></i>`).join("")
+  const labels=t(`${right}/5 correct`,`${right}/5 正确`)
+  byId("score").innerHTML=`<span class="scoreline" aria-hidden="true">${meter}</span><b>${labels}</b>
+    <small>${t(`${5-done.length} open · ${points(cost)} spent`,`${5-done.length} 待交 · 已花 ${points(cost)}`)}</small>`
+  const end=byId("finish")
+  end.hidden=done.length!==runs.length
+  if (!end.hidden){
+    const least=2+price()*2
+    end.textContent=right<5 ? t(`${right} of 5 right. Undo a move to try a different decision.`,`答对 ${right}/5。你可以撤回任意一行的选择再试。`)
+      : cost===least ? t(`All five right for ${cost} points, the lowest possible cost here.`,`五份交付全对，共花 ${cost} 分，已经是本题的最低花费。`)
+      : t(`All five right for ${cost} points. Can you do it for ${least}?`,`五份交付全对，共花 ${cost} 分。能把花费降到 ${least} 分吗？`)
+  }
+}
+
+function recorded(){
+  const d=view[task]
+  byId("reveal").textContent=t("What did the agent do?","Agent 当时怎么做的？")
+  byId("meta").textContent=model+` · ${t("Block","组号")} ${d.block} · `+t(
+    "First recorded block for this task. We asked the agent to minimize cost. The exercise asks you to get all five right first.",
+    "这是这道题的第一组实测。Agent 只需尽量降低总花费。练习要求你先保证五份交付都正确。")
+  byId("traces").innerHTML=d.groups.map((g,i)=>g.paths.map((p,j)=>{
+    const result={"right":t("Correct","正确"),"wrong":t("Wrong","错误"),"limit":t("Unfinished","未交付")}[p.outcome]
+    return `<div class="rawline"><code>0${i+1} / ${escapeHTML(p.name.split("/")[1])}</code>
+      <code>${escapeHTML(p.moves.join(" → "))}</code><b>${result} · ${points(p.cost)}</b>
+      <button class="trace" data-open="${i}" data-trace="${j}" aria-label="${t("Trace","原始轨迹")} · ${escapeHTML(p.name)}">${t("Trace","原始轨迹")}</button></div>`
+  }).join("")).join("")
+}
+
+function render(){
+  const teams=task==="teams", L=labels()
+  document.documentElement.lang=lang==="zh"?"zh-CN":"en"
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang))
+  document.querySelectorAll("[data-task]").forEach(b=>{
+    b.setAttribute("aria-pressed",b.dataset.task===task)
+    b.textContent=b.dataset.task==="teams" ? t("Shortlist","入围名单") : t("CSV export","导出 CSV")
+  })
+  byId("heading").innerHTML=L.title
+  document.title=byId("heading").textContent+" · namoHandoff"
+  byId("lede").textContent=t("You're the agent. Three handoffs, five possible deliveries (2 + 2 + 1). While two histories look identical, you act once and pay for both.",
+                              "你来接手三份工作，前两份各有两种可能，一共要交付五次。只要两边看到的证据一样，就得做同一个选择，花费按两份算。")
+  byId("units").textContent=t("Aim for 5/5 at the lowest cost · Each miss adds 12","先让五份交付都正确，再省花费 · 每错一份多花 12 分")
+  byId("desk").innerHTML=[0,1,2].map(i=>renderCase(i,L)).join("")
+  byId("note").textContent=teams ? t("Try the cutoff on Z (90), A (90) and M (60). Both choices pass public checks. Only the customer decides if M gets in.",
+      "Z 和 A 都得了 90 分，M 得了 60 分。两种写法都能过公开测试，M 能否入围由客户决定。")
+    : t("A UTF-8 byte order mark (BOM) adds ef bb bf before the header. Both files pass public checks. Only the customer decides which one to ship.",
+      "UTF-8 字节顺序标记（BOM）会在表头前加上 ef bb bf。两份文件都能过公开测试，该交哪份由客户决定。")
+  byId("rules").textContent=t("How the exercise works","练习规则")
+  byId("explanation").textContent=t(
+    `The buttons show the total cost for the histories still sharing that move. Each history pays 1 to retrieve the archive and ${price()} to ask the customer for a binding decision. You may do each once. You choose only the disputed line of code. The rest is assumed correct. The messages above are shortened. The recorded agent saw the full input, wrote a complete program and was told to minimize cost, even if that meant taking a risk.`,
+    `按钮显示这一步的总花费。每种情形查档花 1 分，问客户花 ${price()} 分，每项最多用一次。问了就能得到最终决定。你只要选有争议的那行代码，假定其余代码正确。练习中简写了消息。实测时，Agent 看到原始输入并编写完整程序。为了降低总花费，它可以冒交付出错的风险。`)
+  byId("offline").textContent=t("namoHandoff · Offline exercise · No model calls","namoHandoff · 离线练习 · 不调用模型")
+  byId("protocol").textContent=t("Experiment plan","实验设计")
+  byId("close").textContent=t("Close","关闭")
+  recorded()
+  score()
+}
+
+function openRecord(btn){
+  const d=view[task], g=d.groups[Number(btn.dataset.open)]
+  const p=g.paths[btn.dataset.trace]
+  byId("label").textContent=p?p.name:t("Full model input","模型收到的完整输入")
+  let text=g.input
+  if(p){
+    text+="\n\n--- "+p.name+" · decision IDs ["+p.calls.join(", ")+"] ---\n"
+    text+=p.events.slice(1).map(e=>`[${e.role}] ${e.text}`).join("\n")
+    text+=`\nCustomer wanted ${p.wanted} · ${p.outcome} · cost ${p.cost}`
+    text+=`\n\npython3 -m namo enough --show ${d.block} --path ${p.name}`
+  }
+  byId("body").textContent=text
+  modal.showModal()
+  modal.scrollTop=0
+}
+
+document.addEventListener("click",e=>{
+  const btn=e.target.closest("button")
+  if(!btn) return
+  const a=btn.dataset
+  if(btn.id==="close"){modal.close();return}
+  if(a.lang){lang=a.lang;render();return}
+  if(a.task){task=a.task;byId("model").open=false;render();return}
+  if(a.open!==undefined){openRecord(btn);return}
+  const parent=btn.closest("article")
+  if(!parent) return
+  const i=Number(parent.dataset.i), log=historyByTask[task][i]
+  if(a.undo!==undefined) log.pop()
+  else log.push({ids:a.ids.split(",").map(Number), move:a.op})
+  parent.outerHTML=renderCase(i,labels())
+  score()
+  const panel=document.querySelector(`[data-i="${i}"]`)
+  const next=panel.querySelector(`.move[data-ids="${a.ids}"]`) || panel.querySelector(".move") || panel.querySelector(".undo")
+  next.focus({preventScroll:true})
+  if (next.getBoundingClientRect().bottom>innerHeight || next.getBoundingClientRect().top<0)
+    next.scrollIntoView({block:"center"})
+})
+render()
+</script>
+</html>

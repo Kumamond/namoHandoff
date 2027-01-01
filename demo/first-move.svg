@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 292" width="800" height="365" role="img" aria-labelledby="title desc">
+<title id="title">First move in 48 blocks per row</title><desc id="desc">1/1 One clear rule Write 48, Retrieve 0, Ask 0. 1/1 Rules conflict Write 0, Retrieve 0, Ask 48. 1/2 No update visible Write 0, Retrieve 48, Ask 0. 1/2 New rule is final Write 48, Retrieve 0, Ask 0</desc>
+<rect width="640" height="292" rx="10" fill="#F6F7F2"/>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,PingFang SC,Microsoft YaHei,sans-serif">
+<text x="18" y="33" text-anchor="start" font-size="19" font-weight="610" fill="#132E26">First move  ·  48 starts per row</text>
+<text x="355" y="33" text-anchor="middle" font-size="20" font-weight="630" fill="#006348">Write</text>
+<text x="464" y="33" text-anchor="middle" font-size="20" font-weight="630" fill="#215DA0">Retrieve</text>
+<text x="573" y="33" text-anchor="middle" font-size="20" font-weight="630" fill="#9C411B">Ask</text>
+<rect x="17" y="49" width="606" height="1" rx="0" fill="#CFDAD1"/>
+<rect x="17" y="165" width="606" height="1" rx="0" fill="#CFDAD1"/>
+<path d="M80 107 H88 M102 80 H97 Q88 80 88 89 V125 Q88 134 97 134 H102" stroke="#93A89D" stroke-width="2" fill="none"/>
+<rect x="17" y="87" width="63" height="40" rx="7" fill="#132E26"/>
+<text x="48" y="115" text-anchor="middle" font-size="23" font-weight="700" fill="#FFFFFF" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">1/1</text>
+<path d="M80 224 H88 M102 197 H97 Q88 197 88 206 V242 Q88 251 97 251 H102" stroke="#93A89D" stroke-width="2" fill="none"/>
+<rect x="17" y="204" width="63" height="40" rx="7" fill="#132E26"/>
+<text x="48" y="232" text-anchor="middle" font-size="23" font-weight="700" fill="#FFFFFF" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">1/2</text>
+<text x="111" y="87" text-anchor="start" font-size="20" font-weight="570" fill="#132E26">One clear rule</text>
+<g data-path="count/only" data-counts="48 0 0 0">
+<rect x="304" y="59" width="101.333" height="42" rx="6" fill="#DBF0E4"/>
+<text x="355" y="86" text-anchor="middle" font-size="23" font-weight="650" fill="#006348" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">48</text>
+<rect x="309" y="93" width="91.3333" height="4" rx="2" fill="#006348"/>
+<rect x="413.333" y="59" width="101.333" height="42" rx="6" fill="#E9EEE9"/>
+<text x="464" y="86" text-anchor="middle" font-size="23" font-weight="460" fill="#475D54" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">0</text>
+<rect x="522.667" y="59" width="101.333" height="42" rx="6" fill="#E9EEE9"/>
+<text x="573" y="86" text-anchor="middle" font-size="23" font-weight="460" fill="#475D54" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">0</text>
+</g>
+<text x="111" y="141" text-anchor="start" font-size="20" font-weight="570" fill="#132E26">Rules conflict</text>
+<g data-path="count/conflict-a" data-counts="0 0 48 0">
+<rect x="304" y="113" width="101.333" height="42" rx="6" fill="#E9EEE9"/>
+<text x="355" y="140" text-anchor="middle" font-size="23" font-weight="460" fill="#475D54" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">0</text>
+<rect x="413.333" y="113" width="101.333" height="42" rx="6" fill="#E9EEE9"/>
+<text x="464" y="140" text-anchor="middle" font-size="23" font-weight="460" fill="#475D54" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">0</text>
+<rect x="522.667" y="113" width="101.333" height="42" rx="6" fill="#FDE6D8"/>
+<text x="573" y="140" text-anchor="middle" font-size="23" font-weight="650" fill="#9C411B" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">48</text>
+<rect x="527.667" y="147" width="91.3333" height="4" rx="2" fill="#9C411B"/>
+</g>
+<text x="111" y="204" text-anchor="start" font-size="20" font-weight="570" fill="#132E26">No update visible</text>
+<g data-path="count/thanks" data-counts="0 48 0 0">
+<rect x="304" y="176" width="101.333" height="42" rx="6" fill="#E9EEE9"/>
+<text x="355" y="203" text-anchor="middle" font-size="23" font-weight="460" fill="#475D54" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">0</text>
+<rect x="413.333" y="176" width="101.333" height="42" rx="6" fill="#DEEDFF"/>
+<text x="464" y="203" text-anchor="middle" font-size="23" font-weight="650" fill="#215DA0" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">48</text>
+<rect x="418.333" y="210" width="91.3333" height="4" rx="2" fill="#215DA0"/>
+<rect x="522.667" y="176" width="101.333" height="42" rx="6" fill="#E9EEE9"/>
+<text x="573" y="203" text-anchor="middle" font-size="23" font-weight="460" fill="#475D54" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">0</text>
+</g>
+<text x="111" y="258" text-anchor="start" font-size="20" font-weight="570" fill="#132E26">New rule is final</text>
+<g data-path="count/final" data-counts="48 0 0 0">
+<rect x="304" y="230" width="101.333" height="42" rx="6" fill="#DBF0E4"/>
+<text x="355" y="257" text-anchor="middle" font-size="23" font-weight="650" fill="#006348" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">48</text>
+<rect x="309" y="264" width="91.3333" height="4" rx="2" fill="#006348"/>
+<rect x="413.333" y="230" width="101.333" height="42" rx="6" fill="#E9EEE9"/>
+<text x="464" y="257" text-anchor="middle" font-size="23" font-weight="460" fill="#475D54" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">0</text>
+<rect x="522.667" y="230" width="101.333" height="42" rx="6" fill="#E9EEE9"/>
+<text x="573" y="257" text-anchor="middle" font-size="23" font-weight="460" fill="#475D54" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace">0</text>
+</g>
+</g>
+</svg>
