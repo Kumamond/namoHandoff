@@ -5,7 +5,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from . import study
+from . import receipts, study
 from .context import message
 from .experiment import branch, prepare, run_trial
 from .grading import CASES
@@ -30,6 +30,7 @@ def arguments():
     parser = argparse.ArgumentParser(prog="python3 -m namo", description=__doc__)
     sub = parser.add_subparsers(dest="cmd")
     for cmd, description in [
+        ("enough", "After recovering one message, should the agent keep looking?"),
         ("replay", "Inspect a recording offline or rerun its checks"),
         ("ask", "Does a receiver ask before writing when a user message is missing?"),
         ("sweep", "Count verbatim customer requests across byte budgets offline"),
@@ -47,14 +48,21 @@ def arguments():
         if cmd != "pack":
             p.add_argument("--trust-code", action="store_true",
                            help="Allow unsandboxed Python if no supported sandbox is available")
-        if cmd == "ask":
-            p.add_argument("--lookup", action="store_true", help="Offer a closed file with three possible contents")
+        if cmd in ("ask", "enough"):
+            if cmd == "ask":
+                p.add_argument("--lookup", action="store_true", help="Offer a closed file with three possible contents")
+                size = "36 or 12 starts"
+            else:
+                p.add_argument("--path", nargs="+", help="Paths for --show (default: count/thanks count/edit)")
+                p.add_argument("--reuse", action="store_true", help="Resume --live from the same --out and options")
+                size = "1 block by default or 16 per repeat, multiple calls per block"
             mode = p.add_mutually_exclusive_group()
             mode.add_argument("--record", type=Path, help="Replay a specific study JSON file")
-            mode.add_argument("--live", action="store_true", help="Use Codex quota for a new run (36 or 12 starts)")
-            p.add_argument("--show", type=positive, metavar="N", help="Inspect input and actions of row N, from 1")
+            mode.add_argument("--live", action="store_true", help=f"Use Codex quota for a new run ({size})")
+            unit = "block" if cmd == "enough" else "row"
+            p.add_argument("--show", type=positive, metavar="N", help=f"Inspect input and actions of {unit} N, from 1")
             p.add_argument("--verify", action="store_true", help="Execute the recorded Python in isolation")
-            p.add_argument("--repeats", type=positive, help="Live repetitions per condition (default: 1)")
+            p.add_argument("--repeats", type=positive, help="Live repetitions of the full design")
             p.add_argument("--out", type=Path, help="Empty directory for a live run")
             continue
         if cmd == "replay":
@@ -200,6 +208,8 @@ def main():
     args = arguments()
     if args.cmd == "replay":
         replay(args)
+    elif args.cmd == "enough":
+        receipts.run(args)
     elif args.cmd == "ask":
         study.run(args)
     elif args.cmd == "sweep":

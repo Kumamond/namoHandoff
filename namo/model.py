@@ -53,8 +53,9 @@ class Codex:
             if event["type"] == "item.completed":
                 if item["type"] == "agent_message":
                     reply = json.loads(item["text"])
-                elif item["type"] != "reasoning":
-                    raise RuntimeError("Unexpected CLI tool use. Discarding this response.")
+                # The CLI also emits warnings (including reconnects) as error items.
+                elif item["type"] not in ("reasoning", "error"):
+                    raise RuntimeError(f"Unexpected CLI item {item['type']}. Discarding this response.")
             if event["type"] == "turn.completed":
                 usage = event["usage"]
         if p.returncode or reply is None or usage is None:
