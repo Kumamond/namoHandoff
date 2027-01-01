@@ -79,6 +79,15 @@ The [follow-up recording](../demo/users.json) keeps the same A byte for byte. Jo
 
 All 60 receivers across the five methods wrote code on the first turn. This fixture mostly measures what the packer leaves in view. To see a case where copying user text fails, [move the evidence into a tool result](placement.md).
 
+**Even 3/3 messages can lose information.** Suppose the first says “The next two messages list the old and new API respectively, one name per line. Which names were added?” Here are two possible continuations. Each `\n` is a newline.
+
+| Old | New | Added |
+| --- | --- | --- |
+| `read` | `write\nread\nflush` | `write`, `flush` |
+| `read\nwrite` | `read\nflush` | `flush` |
+
+The [`users` packer](../namo/handoff.py) joins both into `read\nwrite\nread\nflush` after the same question. Everything fits. The boundary disappeared. In the [count experiment](enough.md) each earlier message occupies its own single line.
+
 ### What does the budget preserve?
 
 ```sh
@@ -165,12 +174,14 @@ The default packer runs locally. `--explain` shows which user events were select
 
 Try `python3 -m namo pack demo/events.json --budget 241 --require 2 --explain`. The command exits with an error and tells you to add one byte. At `--budget 242` the same request fits. For a saved Codex, Claude Code, OpenCode or DSH session, use [the file import guide](cli-formats.md). Imported IDs count only extracted user messages.
 
-Choosing `--policy summary` sends the event text to the configured Codex model. `--policy full` returns the entire transcript regardless of budget. Remove private data before sharing any handoff or recording. The built-in coding loop and grader are specific to Stockroom.
+Choosing `--policy summary` sends the event text to the configured Codex model. `--policy full` returns the event transcript regardless of budget. It excludes the initially open files. Remove private data before sharing any handoff or recording. The original `bench` and `demo` commands use Stockroom.
 
 ## Execution
 
 Plain replay and the default packer only inspect data. Live runs need a signed-in Codex CLI. The saved run used version 0.166.0. Run `codex login status` to check your local setup.
 
-When executing a candidate, the [runner](../namo/runner.py) copies its Python files into a temporary directory, starts an isolated Python interpreter and passes inventory data over standard input. The parent process checks the output. A candidate has a five-second timeout. A Python exception during customer checks records a `runtime` failure and the benchmark continues. Standalone `resume` saves the session and returns a nonzero exit status if the agent asks for clarification or hits its step limit. The runner expects a standard Python installation and macOS `sandbox-exec` or Linux `bwrap`. Only macOS was tested.
+When executing a candidate, the [runner](../namo/runner.py) copies its Python files into a temporary directory, starts an isolated Python interpreter and passes test inputs over standard input. The parent process checks the output. A candidate has a five-second timeout. A Python exception during the original benchmark's customer checks records a `runtime` failure and the benchmark continues. Standalone `resume` saves the session and returns a nonzero exit status if the agent asks for clarification or hits its step limit.
+
+We tested on Apple silicon with macOS `sandbox-exec` and in an Alpine Linux 3.22.8 arm64 guest with Python 3.12.16 and `bwrap` 0.12.0. The Linux check ran as an ordinary user with user namespaces available. It needs a system Python under `/usr` and permission to create a sandbox. Some containers and restricted hosts disallow this. Plain replay works without either sandbox.
 
 If no supported sandbox is available, execution stops by default. On macOS or Linux, `--trust-code` permits unsandboxed execution when the sandbox tool is absent. Only use this option inside an environment you have already isolated. Treat generated programs and third-party recordings as untrusted until reviewed.

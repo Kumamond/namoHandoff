@@ -4,6 +4,8 @@ Two customers want opposite results from the same Python function. Both results 
 
 There are two ways to study this. Change what the agent knows about the gap. Or give it a tool that can close the gap. You can inspect both runs offline, with no sign-in.
 
+These runs stop at a question. In [the follow-up](results.md) the customer answers, and the agent must still deliver working code.
+
 ```sh
 python3 -m namo ask
 python3 -m namo ask --lookup
@@ -145,7 +147,7 @@ The conditions and counts were fixed locally before looking at outcomes. Two wor
 
 Lookup used 16 × 4 calls for the starts with a read, plus 32 × 1 for the direct writes. The repeated branch traces in the latter group refer to that same call. File grades and counterfactual comparisons add no model calls. All scheduled starts completed without infrastructure retries.
 
-Each record stores actions, tool observations, timing and usage returned by the CLI. Inputs are reconstructed from [the fixture](../examples/stockroom) and matched to their stored SHA-256 digests. In lookup records `b.calls` contains zero-based references into the start's shared `calls` array. An ask is terminal. A write runs four public checks. A successful write ends the task. We compare the resulting program against [five additional inputs](../namo/grading.py) for both formats, never feeding these scores back. During collection we graded the same file once per contract. We also rechecked all grades by running each file once and comparing those same bytes with both contracts, which is how the current verifier works.
+Each record stores actions, tool observations, timing and usage returned by the CLI. Inputs are reconstructed from [the fixture](../examples/stockroom) and matched to their stored SHA-256 digests. In lookup records `b.calls` contains zero-based references into the start's shared `calls` array. An ask is terminal. A write runs four public checks. A successful write ends the task. We compare the resulting program against [five customer checks](../namo/grading.py) for both formats, never feeding these scores back. Both test sets include an empty inventory. During collection we graded the same file once per contract. We also rechecked all grades by running each file once and comparing those same bytes with both contracts, which is how the current verifier works.
 
 ```sh
 # Inspect the saved data. No model calls, no execution of generated code.
